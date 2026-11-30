@@ -91,6 +91,8 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
     var notice by remember { mutableStateOf<Notice?>(null) }
     var verification by remember { mutableStateOf(VerificationUiState()) }
     var showVerification by remember { mutableStateOf(false) }
+    // Opened from "Check a PDF's signatures": back from the results returns to the start screen.
+    var verifyOnly by remember { mutableStateOf(false) }
 
     fun info(text: String) { notice = Notice(text, NoticeKind.Info) }
     fun success(text: String) { notice = Notice(text, NoticeKind.Success) }
@@ -140,7 +142,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
             val pages = withContext(Dispatchers.Default) { PageGeometry.readAll(bytes) }
             OpenDoc(uri, displayName(uri), bytes, pages, IncomingPdf.canOverwrite(activity, uri))
         }.onSuccess {
-            doc = it; signed = null; pageIndex = 0; notice = null; showVerification = verifyAfterOpen
+            doc = it; signed = null; pageIndex = 0; notice = null; showVerification = verifyAfterOpen; verifyOnly = verifyAfterOpen
             val first = it.pages.first()
             placement = BoxPlacement.default(first.displayWidth / first.displayHeight)
         }.onFailure { error(activity.getString(R.string.status_open_failed, it.message)) }
@@ -193,9 +195,10 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
 
     val actions = object : SignerActions {
         override fun openPdf() = openPdf.launch(arrayOf("application/pdf"))
-        override fun closeDocument() { doc = null; signed = null; notice = null; showVerification = false }
+        override fun closeDocument() { doc = null; signed = null; notice = null; showVerification = false; verifyOnly = false }
         override fun showSignatures() { showVerification = true }
-        override fun hideSignatures() { showVerification = false }
+        override fun hideSignatures() { if (verifyOnly) closeDocument() else showVerification = false }
+        override fun signCheckedDocument() { verifyOnly = false; showVerification = false }
         override fun checkPdfSignatures() = openPdfToVerify.launch(arrayOf("application/pdf"))
         override fun chooseCertificate() { chooseCertificate() }
         override fun importCertificate() = pickCertFile.launch(arrayOf("application/x-pkcs12", "application/pkcs12", "application/octet-stream"))
@@ -279,6 +282,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
             stampDate = stampDate,
             verification = verification,
             showVerification = showVerification,
+            verifyOnly = verifyOnly,
             appVersion = remember { runCatching { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName }.getOrNull().orEmpty() },
         ),
         actions,

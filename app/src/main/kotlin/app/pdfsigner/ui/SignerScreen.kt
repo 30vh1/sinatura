@@ -107,6 +107,8 @@ data class SignerUiState(
     val verification: VerificationUiState = VerificationUiState(),
     /** The signature details screen is open. */
     val showVerification: Boolean = false,
+    /** The PDF was opened from "Check a PDF's signatures": leaving the results goes back to the start screen. */
+    val verifyOnly: Boolean = false,
 )
 
 interface SignerActions {
@@ -129,6 +131,8 @@ interface SignerActions {
     fun hideSignatures() {}
     /** Welcome screen: pick a PDF and go straight to its signature check. */
     fun checkPdfSignatures() {}
+    /** From check-only results: keep the PDF open and go to signature placement. */
+    fun signCheckedDocument() {}
 }
 
 @Composable
@@ -136,7 +140,12 @@ fun SignerScreen(state: SignerUiState, actions: SignerActions) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when {
             state.docName == null -> WelcomeScreen(state, actions)
-            state.showVerification -> VerificationScreen(state.docName, state.verification, actions::hideSignatures)
+            state.showVerification -> VerificationScreen(
+                state.docName, state.verification,
+                onBack = actions::hideSignatures,
+                onCheckAnother = actions::checkPdfSignatures,
+                onSign = if (state.verifyOnly) actions::signCheckedDocument else null,
+            )
             else -> Workspace(state, actions)
         }
     }

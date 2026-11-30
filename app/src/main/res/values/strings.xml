@@ -128,4 +128,6 @@
         <item quantity="one">%d document timestamp</item>
         <item quantity="other">%d document timestamps</item>
     </plurals>
+    <string name="sign_this_document">Sign this document</string>
+    <string name="check_another_pdf">Check another PDF</string>
 </resources>

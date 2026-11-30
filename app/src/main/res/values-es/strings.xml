@@ -125,4 +125,6 @@
         <item quantity="one">%d sello de tiempo</item>
         <item quantity="other">%d sellos de tiempo</item>
     </plurals>
+    <string name="sign_this_document">Firmar este documento</string>
+    <string name="check_another_pdf">Comprobar otro PDF</string>
 </resources>

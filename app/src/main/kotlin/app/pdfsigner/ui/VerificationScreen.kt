@@ -26,11 +26,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Create
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -239,7 +242,14 @@ private fun countText(state: VerificationUiState): String {
 // ---------------------------------------------------------------- full screen
 
 @Composable
-fun VerificationScreen(docName: String, state: VerificationUiState, onBack: () -> Unit) {
+fun VerificationScreen(
+    docName: String,
+    state: VerificationUiState,
+    onBack: () -> Unit,
+    onCheckAnother: () -> Unit = {},
+    /** Shown when the PDF was opened only to check it: go on to sign it. */
+    onSign: (() -> Unit)? = null,
+) {
     BackHandler(onBack = onBack)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -258,6 +268,18 @@ fun VerificationScreen(docName: String, state: VerificationUiState, onBack: () -
                 state.items.forEach { SignatureCard(it) }
                 Text(stringResource(R.string.verify_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
+                if (!state.checking) {
+                    onSign?.let { sign ->
+                        Button(onClick = sign, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
+                            Icon(Icons.Rounded.Create, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp))
+                            Text(stringResource(R.string.sign_this_document), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    OutlinedButton(onClick = onCheckAnother, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
+                        Icon(AppIcons.Shield, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp))
+                        Text(stringResource(R.string.check_another_pdf), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
             }
         }
     }

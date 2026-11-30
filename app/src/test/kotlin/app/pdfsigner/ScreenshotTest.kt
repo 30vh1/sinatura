@@ -113,6 +113,7 @@ class ScreenshotTest {
             revocation = RevocationItem(RevocationStatus.NOT_CHECKED, null, null, false, false)),
     )), dark = true)
     @Test fun verifyNone() = verify("11-verify-none", VerificationUiState())
+    @Test fun verifyOnlyNone() = shoot("14-verify-only-none", workspace().copy(verification = VerificationUiState(), showVerification = true, verifyOnly = true))
     @Test fun workspaceWithSignatures() = shoot("12-workspace-signatures", workspace().copy(verification = validState))
 
     @Config(qualifiers = "gl-w400dp-h890dp-xxhdpi")
