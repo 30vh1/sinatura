@@ -59,4 +59,5 @@
     <string name="about_body">Sinatura signs PDF documents with the certificates installed on your device, using the PAdES standard, so signatures can be verified in Adobe Acrobat and EU validators. It is free and has no ads.</string>
     <string name="about_privacy">Privacy: your documents and keys never leave your device. The app collects no data. If you turn on the trusted timestamp, only a cryptographic hash of the signature is sent to the DigiCert timestamp service.</string>
     <string name="about_licenses">Open-source software</string>
+    <string name="read_only_hint">This PDF came from another app and can’t be overwritten. Save a copy or share it.</string>
 </resources>
