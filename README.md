@@ -9,7 +9,7 @@ signatures. Android first (Kotlin), iOS later (Swift). Open-source libraries onl
   - PDF handling: [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) (Apache 2.0)
   - CMS/CAdES and timestamps: [Bouncy Castle](https://www.bouncycastle.org/) (MIT-style)
   - Profiles: PAdES B-B, and B-T when a timestamp server (RFC 3161) is given. LTV (B-LT/B-LTA) is step 3.
-  - Appearance font: DejaVu Sans (free license, see `assets/fonts/DejaVuSans-LICENSE.txt`).
+  - Appearance font: Inter (SIL Open Font License, see `assets/fonts/Inter-LICENSE.txt`).
 - `app/`: minimal Compose app. Open PDF, pick a device certificate (Android KeyChain), sign page 1
   at a fixed position, then *Save as…* or *Overwrite*. Placement/resize UI and sharing come in step 2.
 
