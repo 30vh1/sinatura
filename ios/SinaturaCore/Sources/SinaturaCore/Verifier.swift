@@ -23,6 +23,9 @@ public struct SignatureReport {
     /// Time from a trusted timestamp (signature timestamp or document timestamp).
     public let timestampTime: Date?
     public let timestampValid: Bool?
+    /// Name of the time-stamping authority, and its certificate chain (for trust evaluation).
+    public let timestampAuthority: String?
+    public let timestampChain: [X509Certificate]
     public let reason: String?
     public let location: String?
     public let digestAlgorithm: String
@@ -82,7 +85,8 @@ public struct PDFVerifier {
         guard inRange, let cms = try? ParsedCMS(der: sig.contents) else {
             return SignatureReport(fieldName: sig.fieldName, isDocumentTimestamp: isDocTS, subFilter: sig.subFilter,
                                    signerName: sig.dict["Name"]?.text ?? "?", signerCertificate: nil, chain: [],
-                                   claimedTime: nil, timestampTime: nil, timestampValid: nil, reason: nil, location: nil,
+                                   claimedTime: nil, timestampTime: nil, timestampValid: nil, timestampAuthority: nil,
+                                   timestampChain: [], reason: nil, location: nil,
                                    digestAlgorithm: "?", digestMatches: false, signatureValid: false,
                                    coversWholeDocument: covers, pagesChangedAfterSigning: changed,
                                    certificateValidAtSigningTime: nil)
@@ -90,9 +94,11 @@ public struct PDFVerifier {
 
         var digestMatches = false
         var timestampTime: Date? = nil, timestampValid: Bool? = nil
+        var tsaToken: ParsedCMS? = nil
         if isDocTS, let info = try? TimestampInfo(token: sig.contents) {
             digestMatches = Hash.digest(signed, oid: info.hashAlgorithmOID) == info.messageImprint
             timestampTime = info.genTime
+            tsaToken = info.token
         } else if sig.subFilter == "adbe.pkcs7.sha1", let e = cms.encapsulatedContent {
             digestMatches = Hash.sha1(signed) == e
                 && (cms.messageDigest == nil || Hash.digest(e, oid: cms.digestAlgorithmOID) == cms.messageDigest)
@@ -112,6 +118,7 @@ public struct PDFVerifier {
 
         if !isDocTS, let t = cms.timestampToken, let info = try? TimestampInfo(token: t) {
             timestampTime = info.genTime
+            tsaToken = info.token
             let imprintOK = Hash.digest(cms.signature, oid: info.hashAlgorithmOID) == info.messageImprint
             var tokenOK: Bool? = nil
             if let tc = info.token.signerCertificate, let sa = info.token.signedAttributes,
@@ -124,14 +131,17 @@ public struct PDFVerifier {
             timestampValid = imprintOK && tokenOK != false
         }
 
-        let claimed = sig.dict["M"]?.text.flatMap(Self.parsePDFDate) ?? cms.signingTime
-        var chain = [X509Certificate]()
-        let pool = cms.certificates + extraCerts
-        var current = cms.signerCertificate
-        while let c = current, !chain.contains(c), chain.count < 10 {
-            chain.append(c)
-            current = c.isSelfIssued ? nil : pool.first { c.isIssued(by: $0) && $0 != c }
+        func chainOf(_ leaf: X509Certificate?, _ pool: [X509Certificate]) -> [X509Certificate] {
+            var chain = [X509Certificate](); var current = leaf
+            while let c = current, !chain.contains(c), chain.count < 10 {
+                chain.append(c)
+                current = c.isSelfIssued ? nil : pool.first { c.isIssued(by: $0) && $0 != c }
+            }
+            return chain
         }
+        let tsaChain = chainOf(tsaToken?.signerCertificate, (tsaToken?.certificates ?? []) + extraCerts)
+        let claimed = sig.dict["M"]?.text.flatMap(Self.parsePDFDate) ?? cms.signingTime
+        let chain = chainOf(cms.signerCertificate, cms.certificates + extraCerts)
         let when = timestampTime ?? claimed
         let certOK = cms.signerCertificate.flatMap { c in when.map { $0 >= c.notBefore && $0 <= c.notAfter } }
         let name = isDocTS ? (cms.signerCertificate?.displayName ?? "Timestamp")
@@ -139,7 +149,8 @@ public struct PDFVerifier {
 
         return SignatureReport(fieldName: sig.fieldName, isDocumentTimestamp: isDocTS, subFilter: sig.subFilter,
                                signerName: name, signerCertificate: cms.signerCertificate, chain: chain,
-                               claimedTime: claimed, timestampTime: timestampTime, timestampValid: timestampValid,
+                               claimedTime: isDocTS ? nil : claimed, timestampTime: timestampTime, timestampValid: timestampValid,
+                               timestampAuthority: tsaChain.first?.displayName, timestampChain: tsaChain,
                                reason: sig.dict["Reason"]?.text, location: sig.dict["Location"]?.text,
                                digestAlgorithm: Hash.name(oid: isDocTS ? ((try? TimestampInfo(token: sig.contents))?.hashAlgorithmOID ?? "") : cms.digestAlgorithmOID),
                                digestMatches: digestMatches, signatureValid: sigValid, coversWholeDocument: covers,
