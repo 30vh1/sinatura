@@ -22,4 +22,15 @@
     <string name="import_certificate">Importar certificado (.p12 / .pfx)</string>
     <string name="status_no_certificate">Non se seleccionou ningún certificado. Se aínda non tes ningún instalado, usa «Importar certificado» para engadir o teu ficheiro .p12 ou .pfx.</string>
     <string name="status_import_failed">Non se puido importar o certificado: %1$s</string>
+    <string name="accent_color">Cor de acento</string>
+    <string name="page_fmt">Páxina %1$d de %2$d</string>
+    <string name="previous_page">Páxina anterior</string>
+    <string name="next_page">Páxina seguinte</string>
+    <string name="place_hint">Arrastra o recadro para movelo, arrastra o círculo para cambiar o seu tamaño ou toca a páxina para colocalo.</string>
+    <string name="share">Compartir</string>
+    <string name="sign_again">Engadir outra sinatura</string>
+    <string name="your_name">O teu nome</string>
+    <string name="open_another">Abrir outro PDF</string>
+    <string name="status_open_failed">Non se puido abrir o PDF: %1$s</string>
+    <string name="share_title">Compartir PDF asinado</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  RFC 3161 timestamp servers are commonly plain HTTP. That is safe: the response is a signed token
+  that is verified, and only a hash is sent. Cleartext stays blocked for every other host.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">timestamp.digicert.com</domain>
+    </domain-config>
+</network-security-config>

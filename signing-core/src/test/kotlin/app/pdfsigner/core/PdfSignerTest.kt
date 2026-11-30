@@ -114,6 +114,24 @@ class PdfSignerTest {
         }
     }
 
+    @Test fun placementOnRotatedPagesUsesDisplayCoordinates() {
+        for (rotation in listOf(0, 90, 180, 270)) {
+            val pdf = PDDocument().use { doc ->
+                doc.addPage(PDPage(PDRectangle.A4).apply { this.rotation = rotation })
+                ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
+            }
+            val geometry = PageGeometry.readAll(pdf).single()
+            // Bottom-right corner as the user sees it, custom green accent.
+            val rect = geometry.toPdfRect(0.55f, 0.85f, 0.4f, 0.1f)
+            val out = signer.sign(pdf, SignatureRequest(0, rect, accentColor = 0x059669), pki.signer())
+            File(outDir, "placed-rot$rotation.pdf").writeBytes(out)
+            PDDocument.load(out).use { doc ->
+                val r = doc.getPage(0).annotations.single().rectangle
+                assertEquals(rect.x, r.lowerLeftX, 0.01f); assertEquals(rect.y, r.lowerLeftY, 0.01f)
+            }
+        }
+    }
+
     @Test fun badPageIsRejected() {
         assertThrows(IllegalArgumentException::class.java) {
             signer.sign(samplePdf(pages = 1), SignatureRequest(3, box), pki.signer())

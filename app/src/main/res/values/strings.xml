@@ -24,4 +24,15 @@
     <string name="import_certificate">Import certificate (.p12 / .pfx)</string>
     <string name="status_no_certificate">No certificate was selected. If none is installed yet, use “Import certificate” to add your .p12 or .pfx file.</string>
     <string name="status_import_failed">Could not import the certificate: %1$s</string>
+    <string name="accent_color">Accent colour</string>
+    <string name="page_fmt">Page %1$d of %2$d</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="place_hint">Drag the box to move it, drag the round handle to resize it, or tap the page to place it.</string>
+    <string name="share">Share</string>
+    <string name="sign_again">Add another signature</string>
+    <string name="your_name">Your name</string>
+    <string name="open_another">Open another PDF</string>
+    <string name="status_open_failed">Could not open the PDF: %1$s</string>
+    <string name="share_title">Share signed PDF</string>
 </resources>

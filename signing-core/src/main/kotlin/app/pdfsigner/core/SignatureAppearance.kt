@@ -21,6 +21,7 @@ internal data class AppearanceText(
     val location: String?,
     val label: String,
     val locale: Locale,
+    val accentColor: Int,
 )
 
 /**
@@ -29,12 +30,12 @@ internal data class AppearanceText(
  * a small translated label (e.g. "DIGITALLY SIGNED"), the signer's name, and the date plus reason/location.
  */
 internal object SignatureAppearance {
-    private val ACCENT = rgb(0x25, 0x63, 0xEB)
     private val BORDER = rgb(0xD5, 0xDD, 0xE8)
     private val NAME = rgb(0x0F, 0x17, 0x2A)
     private val MUTED = rgb(0x64, 0x74, 0x8B)
 
     fun draw(cs: PDPageContentStream, regular: PDFont, semiBold: PDFont, text: AppearanceText, w: Float, h: Float) {
+        val accent = rgb((text.accentColor shr 16) and 0xFF, (text.accentColor shr 8) and 0xFF, text.accentColor and 0xFF)
         val inset = 0.5f
         val radius = minOf(h * 0.14f, w * 0.14f, 10f)
 
@@ -56,7 +57,7 @@ internal object SignatureAppearance {
         if (showBadge) {
             val cx = pad + badge / 2
             val cy = h / 2
-            cs.setNonStrokingColor(ACCENT[0], ACCENT[1], ACCENT[2])
+            cs.setNonStrokingColor(accent[0], accent[1], accent[2])
             circle(cs, cx, cy, badge / 2)
             cs.fill()
             cs.setStrokingColor(1f, 1f, 1f)
@@ -108,7 +109,7 @@ internal object SignatureAppearance {
             cs.showText(s)
             cs.endText()
         }
-        line(semiBold, label, labelK, 1.25f, ACCENT, labelTracking)
+        line(semiBold, label, labelK, 1.25f, accent, labelTracking)
         line(semiBold, name, nameK, 1.3f, NAME)
         line(regular, date, metaK, 1.3f, MUTED)
         extra?.let { line(regular, it, metaK, 1.3f, MUTED) }

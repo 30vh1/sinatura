@@ -24,7 +24,13 @@ data class SignatureRequest(
     val stampLabel: String = "DIGITALLY SIGNED",
     /** Language used to format the date on the stamp. */
     val locale: Locale = Locale.US,
-)
+    /** Accent colour of the stamp (label and badge) as 0xRRGGBB; alpha is ignored. */
+    val accentColor: Int = DEFAULT_ACCENT,
+) {
+    companion object {
+        const val DEFAULT_ACCENT: Int = 0x2563EB
+    }
+}
 
 /**
  * The key and certificate chain used to sign. On Android these come from KeyChain; the private key
