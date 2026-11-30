@@ -1,0 +1,23 @@
+Sinatura lets you sign PDF documents with the digital certificate installed on your phone, quickly and with no fuss.
+
+Open a PDF, drag the signature to where you want it, resize it, and sign. The signature is a real digital signature (PAdES, the European standard for PDF), not just an image: it can be verified in Adobe Acrobat Reader and in official EU validators, and any later change to the document will show.
+
+WHAT YOU CAN DO
+• Sign with the certificates installed on your device (for example your FNMT or company certificate), or import a .p12 / .pfx file.
+• Choose the page, place the signature anywhere and change its size.
+• Pick the signature colour to match your style.
+• Add a trusted timestamp as independent proof of when you signed.
+• Overwrite the original, save a signed copy with a new name, or share it straight away.
+• Add several signatures to the same document; earlier signatures stay valid.
+• Open PDFs directly from your email, file manager or any other app.
+
+PRIVATE BY DESIGN
+• Your documents and your keys never leave your device.
+• Private keys stay in Android’s secure keystore; Sinatura never sees your certificate password.
+• No account, no ads, no tracking, no data collected.
+• The optional timestamp only sends a cryptographic fingerprint (hash) of the signature, never the document.
+
+FREE AND OPEN
+Sinatura is free, has no ads and no in-app purchases. It is built with open-source software (PdfBox-Android, Bouncy Castle).
+
+Available in English, Spanish and Galician.

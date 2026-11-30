@@ -1,0 +1,1 @@
+First release: sign PDFs with your certificate, place and size the signature, save or share.

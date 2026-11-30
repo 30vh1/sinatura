@@ -19,8 +19,7 @@ android {
     androidResources {
         localeFilters += listOf("en", "es", "gl")
     }
-    // Upload key for Google Play, read from keystore.properties (never committed). Without it the
-    // release build is produced unsigned and Gradle says so.
+    // Upload key for Google Play, read from keystore.properties (never committed).
     val keystoreProps = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { f ->
         Properties().apply { f.inputStream().use { load(it) } }
     }
@@ -34,7 +33,9 @@ android {
     }
     buildTypes {
         release {
-            if (keystoreProps != null) signingConfig = signingConfigs.getByName("upload")
+            // Without an upload key, sign with the debug key so the minified build can be tested on
+            // a device. Google Play rejects debug-signed uploads, so this can't be published by mistake.
+            signingConfig = if (keystoreProps != null) signingConfigs.getByName("upload") else signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

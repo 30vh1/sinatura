@@ -1,0 +1,23 @@
+Sinatura te permite firmar documentos PDF con el certificado digital instalado en tu móvil, de forma rápida y sin complicaciones.
+
+Abre un PDF, arrastra la firma hasta donde quieras, ajusta su tamaño y firma. Es una firma digital real (PAdES, el estándar europeo para PDF), no solo una imagen: se puede verificar en Adobe Acrobat Reader y en los validadores oficiales de la UE, y cualquier cambio posterior en el documento queda a la vista.
+
+QUÉ PUEDES HACER
+• Firmar con los certificados instalados en tu dispositivo (por ejemplo, tu certificado de la FNMT o de tu empresa) o importar un archivo .p12 / .pfx.
+• Elegir la página, colocar la firma donde quieras y cambiar su tamaño.
+• Escoger el color de la firma a tu gusto.
+• Añadir un sello de tiempo de confianza como prueba independiente de cuándo firmaste.
+• Sobrescribir el original, guardar una copia firmada con otro nombre o compartirla al momento.
+• Añadir varias firmas al mismo documento; las firmas anteriores siguen siendo válidas.
+• Abrir PDF directamente desde tu correo, el gestor de archivos o cualquier otra aplicación.
+
+PRIVACIDAD DESDE EL DISEÑO
+• Tus documentos y tus claves nunca salen de tu dispositivo.
+• Las claves privadas permanecen en el almacén seguro de Android; Sinatura nunca ve la contraseña de tu certificado.
+• Sin cuenta, sin anuncios, sin rastreo, sin recogida de datos.
+• El sello de tiempo opcional solo envía una huella criptográfica (hash) de la firma, nunca el documento.
+
+GRATUITA Y ABIERTA
+Sinatura es gratuita, sin anuncios ni compras dentro de la aplicación. Está hecha con software de código abierto (PdfBox-Android, Bouncy Castle).
+
+Disponible en español, gallego e inglés.

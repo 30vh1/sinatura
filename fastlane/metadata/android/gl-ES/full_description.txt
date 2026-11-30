@@ -1,0 +1,23 @@
+Sinatura permíteche asinar documentos PDF co certificado dixital instalado no teu móbil, de xeito rápido e sen complicacións.
+
+Abre un PDF, arrastra a sinatura ata onde queiras, axusta o seu tamaño e asina. É unha sinatura dixital real (PAdES, o estándar europeo para PDF), non só unha imaxe: pódese verificar en Adobe Acrobat Reader e nos validadores oficiais da UE, e calquera cambio posterior no documento queda á vista.
+
+QUE PODES FACER
+• Asinar cos certificados instalados no teu dispositivo (por exemplo, o teu certificado da FNMT ou da túa empresa) ou importar un ficheiro .p12 / .pfx.
+• Escoller a páxina, colocar a sinatura onde queiras e cambiar o seu tamaño.
+• Escoller a cor da sinatura ao teu gusto.
+• Engadir un selo de tempo de confianza como proba independente de cando asinaches.
+• Sobrescribir o orixinal, gardar unha copia asinada con outro nome ou compartila ao momento.
+• Engadir varias sinaturas ao mesmo documento; as sinaturas anteriores seguen sendo válidas.
+• Abrir PDF directamente desde o teu correo, o xestor de ficheiros ou calquera outra aplicación.
+
+PRIVACIDADE DESDE O DESEÑO
+• Os teus documentos e as túas claves nunca saen do teu dispositivo.
+• As claves privadas permanecen no almacén seguro de Android; Sinatura nunca ve o contrasinal do teu certificado.
+• Sen conta, sen anuncios, sen rastrexo, sen recollida de datos.
+• O selo de tempo opcional só envía unha pegada criptográfica (hash) da sinatura, nunca o documento.
+
+GRATUÍTA E ABERTA
+Sinatura é gratuíta, sen anuncios nin compras dentro da aplicación. Está feita con software de código aberto (PdfBox-Android, Bouncy Castle).
+
+Dispoñible en galego, español e inglés.

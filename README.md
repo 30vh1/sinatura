@@ -1,6 +1,6 @@
-# PDF Signer
+# Sinatura
 
-Free, simple app to sign PDFs with certificates installed on the device and to verify existing
+Sinatura (package `dev.aiazo.sinatura`) is a free, simple app to sign PDFs with certificates installed on the device and to verify existing
 signatures. Android first (Kotlin), iOS later (Swift). Open-source libraries only.
 
 ## Status: step 1 (signing spike)
@@ -34,3 +34,4 @@ Signed sample PDFs are written to `signing-core/build/test-output/`.
 3. Or pick **PDF Signer** from *Open with* / *Share* on any PDF (file manager, mail, browser
    downloads): the app opens straight into signature placement. PDFs received this way are
    usually read-only, so *Overwrite* is hidden and you save a copy or share it instead.
+See PUBLISHING.md for the Google Play release.
