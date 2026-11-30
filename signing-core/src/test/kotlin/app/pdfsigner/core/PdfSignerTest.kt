@@ -1,0 +1,113 @@
+package app.pdfsigner.core
+
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import eu.europa.esig.dss.enumerations.Indication
+import eu.europa.esig.dss.enumerations.SignatureLevel
+import eu.europa.esig.dss.model.InMemoryDocument
+import eu.europa.esig.dss.model.x509.CertificateToken
+import eu.europa.esig.dss.spi.validation.CommonCertificateVerifier
+import eu.europa.esig.dss.spi.x509.CommonTrustedCertificateSource
+import eu.europa.esig.dss.validation.SignedDocumentValidator
+import eu.europa.esig.dss.validation.reports.Reports
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
+import org.junit.BeforeClass
+import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.io.File
+
+class PdfSignerTest {
+
+    companion object {
+        private lateinit var pki: TestPki
+        private val fontFile = File("src/main/assets/fonts/DejaVuSans.ttf")
+        private val outDir = File("build/test-output").apply { mkdirs() }
+
+        @BeforeClass @JvmStatic
+        fun setUp() { pki = TestPki() }
+    }
+
+    private val signer = PdfSigner { fontFile.inputStream() }
+    private val box = PdfRect(350f, 60f, 200f, 70f)
+
+    private fun samplePdf(pages: Int = 2, rotateSecond: Boolean = false): ByteArray = PDDocument().use { doc ->
+        repeat(pages) { i -> doc.addPage(PDPage(PDRectangle.A4).apply { if (i == 1 && rotateSecond) rotation = 90 }) }
+        ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
+    }
+
+    private fun validate(pdf: ByteArray): Reports {
+        val verifier = CommonCertificateVerifier().apply {
+            setTrustedCertSources(CommonTrustedCertificateSource().apply { addCertificate(CertificateToken(pki.root)) })
+            // Offline: no revocation data in this spike (that is step 3, LTV).
+            aiaSource = null; ocspSource = null; crlSource = null
+        }
+        val validator = SignedDocumentValidator.fromDocument(InMemoryDocument(pdf))
+        validator.setCertificateVerifier(verifier)
+        return validator.validateDocument()
+    }
+
+    private fun assertCryptographicallyValid(reports: Reports, expectedCount: Int, level: SignatureLevel) {
+        val sigs = reports.diagnosticData.signatures
+        assertEquals(expectedCount, sigs.size)
+        for (s in sigs) {
+            assertTrue("signature intact", s.isSignatureIntact)
+            assertTrue("signature value valid", s.isSignatureValid)
+            assertTrue("signing certificate is trusted chain", s.certificateChain.last().isTrusted)
+            assertEquals(level, s.signatureFormat)
+            // Only acceptable non-pass reason offline: revocation data is unavailable.
+            val ind = reports.simpleReport.getIndication(s.id)
+            println("DSS: ${s.signatureFormat} ${s.signingCertificate.commonName} -> $ind / ${reports.simpleReport.getSubIndication(s.id)} errors=${reports.simpleReport.getAdESValidationErrors(s.id).map { it.value }}")
+            if (ind != Indication.TOTAL_PASSED) {
+                val errors = reports.simpleReport.getAdESValidationErrors(s.id).map { it.value }
+                assertEquals(Indication.INDETERMINATE, ind)
+                assertTrue("only missing revocation data may fail offline: $errors",
+                    errors.all { "revocation" in it || "not conclusive" in it })
+            }
+        }
+    }
+
+    @Test fun rsaSignatureIsPadesBaselineB() {
+        val out = signer.sign(samplePdf(), SignatureRequest(0, box, reason = "Approved", location = "Madrid"), pki.signer())
+        File(outDir, "rsa-b.pdf").writeBytes(out)
+        assertCryptographicallyValid(validate(out), 1, SignatureLevel.PAdES_BASELINE_B)
+    }
+
+    @Test fun ecSignatureWithTimestampIsPadesBaselineT() {
+        val out = signer.sign(samplePdf(), SignatureRequest(0, box), pki.signer(ec = true), pki.tsa)
+        File(outDir, "ec-t.pdf").writeBytes(out)
+        val reports = validate(out)
+        assertCryptographicallyValid(reports, 1, SignatureLevel.PAdES_BASELINE_T)
+        val ts = reports.diagnosticData.signatures[0].timestampList
+        assertEquals(1, ts.size)
+        assertTrue(ts[0].isMessageImprintDataIntact && ts[0].isSignatureValid)
+    }
+
+    @Test fun secondSignatureKeepsFirstValid() {
+        val once = signer.sign(samplePdf(), SignatureRequest(0, box), pki.signer("Alice"), pki.tsa)
+        val twice = signer.sign(once, SignatureRequest(1, PdfRect(50f, 50f, 180f, 60f)), pki.signer("Bob"), pki.tsa)
+        File(outDir, "two-signatures.pdf").writeBytes(twice)
+        assertTrue("incremental update keeps original bytes", twice.copyOfRange(0, once.size).contentEquals(once))
+        assertCryptographicallyValid(validate(twice), 2, SignatureLevel.PAdES_BASELINE_T)
+    }
+
+    @Test fun rotatedPageGetsVisibleWidget() {
+        val out = signer.sign(samplePdf(rotateSecond = true), SignatureRequest(1, box), pki.signer())
+        File(outDir, "rotated.pdf").writeBytes(out)
+        PDDocument.load(out).use { doc ->
+            val widget = doc.getPage(1).annotations.single()
+            assertEquals(box.x, widget.rectangle.lowerLeftX, 0.01f)
+            assertEquals(box.width, widget.rectangle.width, 0.01f)
+            assertTrue(widget.appearance.normalAppearance.appearanceStream != null)
+        }
+        assertCryptographicallyValid(validate(out), 1, SignatureLevel.PAdES_BASELINE_B)
+    }
+
+    @Test fun badPageIsRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            signer.sign(samplePdf(pages = 1), SignatureRequest(3, box), pki.signer())
+        }
+    }
+}

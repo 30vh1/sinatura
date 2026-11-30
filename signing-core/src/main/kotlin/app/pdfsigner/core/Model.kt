@@ -1,0 +1,38 @@
+package app.pdfsigner.core
+
+import java.security.PrivateKey
+import java.security.cert.X509Certificate
+
+/** A rectangle in PDF user space: origin at the bottom-left of the page, units are points (1/72 inch). */
+data class PdfRect(val x: Float, val y: Float, val width: Float, val height: Float) {
+    init {
+        require(width > 0f && height > 0f) { "Signature box must have a positive size" }
+    }
+}
+
+/** Where and how the visible signature is drawn, plus the metadata stored in the signature dictionary. */
+data class SignatureRequest(
+    /** Zero-based page index. */
+    val pageIndex: Int,
+    /** Box on the page, in PDF user space of the unrotated page. */
+    val rect: PdfRect,
+    val reason: String? = null,
+    val location: String? = null,
+    val contactInfo: String? = null,
+)
+
+/**
+ * The key and certificate chain used to sign. On Android these come from KeyChain; the private key
+ * may live in hardware and never leave it, so we only ever use it through java.security.Signature.
+ */
+class SigningIdentity(
+    val privateKey: PrivateKey,
+    /** Signer certificate first, then its issuers. */
+    val certificateChain: List<X509Certificate>,
+) {
+    init {
+        require(certificateChain.isNotEmpty()) { "Certificate chain is empty" }
+    }
+
+    val signerCertificate: X509Certificate get() = certificateChain.first()
+}

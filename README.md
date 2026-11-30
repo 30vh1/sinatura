@@ -1,0 +1,33 @@
+# PDF Signer
+
+Free, simple app to sign PDFs with certificates installed on the device and to verify existing
+signatures. Android first (Kotlin), iOS later (Swift). Open-source libraries only.
+
+## Status: step 1 (signing spike)
+
+- `signing-core/`: Android library that adds a visible **PAdES** signature as an incremental update.
+  - PDF handling: [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) (Apache 2.0)
+  - CMS/CAdES and timestamps: [Bouncy Castle](https://www.bouncycastle.org/) (MIT-style)
+  - Profiles: PAdES B-B, and B-T when a timestamp server (RFC 3161) is given. LTV (B-LT/B-LTA) is step 3.
+  - Appearance font: DejaVu Sans (free license, see `assets/fonts/DejaVuSans-LICENSE.txt`).
+- `app/`: minimal Compose app. Open PDF, pick a device certificate (Android KeyChain), sign page 1
+  at a fixed position, then *Save as…* or *Overwrite*. Placement/resize UI and sharing come in step 2.
+
+## Build
+
+Needs JDK 17+ and the Android SDK (platform 36).
+
+```
+./gradlew :signing-core:testDebugUnitTest   # signs PDFs and validates them with EU DSS
+./gradlew :app:assembleDebug                # app/build/outputs/apk/debug/app-debug.apk
+```
+
+The unit tests use a throwaway test PKI and an in-process timestamp authority, then check the
+output with the European Commission's DSS validator (test dependency only, not shipped).
+Signed sample PDFs are written to `signing-core/build/test-output/`.
+
+## Trying it on a phone
+
+1. Install a certificate with its private key: copy a `.p12`/`.pfx` to the phone, then
+   Settings > Security > Encryption & credentials > Install a certificate > VPN & app user certificate.
+2. Install the debug APK, open a PDF, choose the certificate, sign, save.
