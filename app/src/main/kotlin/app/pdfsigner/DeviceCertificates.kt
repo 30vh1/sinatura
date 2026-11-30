@@ -2,6 +2,7 @@ package app.pdfsigner
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.security.KeyChain
 import app.pdfsigner.core.SigningIdentity
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,13 @@ object DeviceCertificates {
                 null, null, -1,
                 previousAlias,
             )
+        }
+
+    /** System installer for a PKCS#12 file (.p12/.pfx) holding a private key and its certificates. */
+    fun installIntent(pkcs12: ByteArray, name: String): Intent =
+        KeyChain.createInstallIntent().apply {
+            putExtra(KeyChain.EXTRA_PKCS12, pkcs12)
+            putExtra(KeyChain.EXTRA_NAME, name)
         }
 
     /** Loads key and chain for an alias. Must not run on the main thread. */

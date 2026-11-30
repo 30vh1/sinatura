@@ -19,4 +19,7 @@
     <string name="status_save_failed">No se pudo guardar: %1$s</string>
     <string name="stamp_label">Firmado digitalmente</string>
     <string name="signed_file_suffix">-firmado</string>
+    <string name="import_certificate">Importar certificado (.p12 / .pfx)</string>
+    <string name="status_no_certificate">No se seleccionó ningún certificado. Si aún no tienes ninguno instalado, usa «Importar certificado» para añadir tu archivo .p12 o .pfx.</string>
+    <string name="status_import_failed">No se pudo importar el certificado: %1$s</string>
 </resources>

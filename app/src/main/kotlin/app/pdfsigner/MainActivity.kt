@@ -1,5 +1,6 @@
 package app.pdfsigner
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -22,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,6 +102,32 @@ private fun SignScreen(activity: ComponentActivity, initialPdf: Uri?) {
         if (uri != null && bytes != null) write(uri, bytes, "wt")
     }
 
+    // Android skips its picker entirely when no matching certificate is installed and just
+    // returns null, so tell the user instead of doing nothing.
+    fun chooseCertificate() = scope.launch {
+        val chosen = DeviceCertificates.choose(activity, alias)
+        if (chosen != null) {
+            alias = chosen
+            status = activity.getString(R.string.certificate_fmt, chosen)
+        } else {
+            status = activity.getString(R.string.status_no_certificate)
+        }
+    }
+
+    // Hands a .p12/.pfx to Android's own installer, which asks for its password and stores the
+    // key in the system keystore. The app never sees the password.
+    val installCert = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) chooseCertificate()
+    }
+    val pickCertFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                val bytes = withContext(Dispatchers.IO) { resolver.openInputStream(uri)!!.use { it.readBytes() } }
+                installCert.launch(DeviceCertificates.installIntent(bytes, displayName(uri).substringBeforeLast('.')))
+            }.onFailure { status = activity.getString(R.string.status_import_failed, it.message) }
+        }
+    }
+
     Column(
         Modifier.fillMaxSize().systemBarsPadding().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -112,9 +140,13 @@ private fun SignScreen(activity: ComponentActivity, initialPdf: Uri?) {
 
         Text(alias?.let { stringResource(R.string.certificate_fmt, it) } ?: stringResource(R.string.no_certificate))
         OutlinedButton(
-            onClick = { scope.launch { DeviceCertificates.choose(activity, alias)?.let { alias = it } } },
+            onClick = { chooseCertificate() },
             enabled = !busy, modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.choose_certificate)) }
+        TextButton(
+            onClick = { pickCertFile.launch(arrayOf("application/x-pkcs12", "application/pkcs12", "application/octet-stream")) },
+            enabled = !busy, modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.import_certificate)) }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = useTimestamp, onCheckedChange = { useTimestamp = it })

@@ -21,4 +21,7 @@
     <string name="stamp_label">Digitally signed</string>
     <!-- Appended to the file name when saving a signed copy. -->
     <string name="signed_file_suffix">-signed</string>
+    <string name="import_certificate">Import certificate (.p12 / .pfx)</string>
+    <string name="status_no_certificate">No certificate was selected. If none is installed yet, use “Import certificate” to add your .p12 or .pfx file.</string>
+    <string name="status_import_failed">Could not import the certificate: %1$s</string>
 </resources>
