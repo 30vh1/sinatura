@@ -23,14 +23,14 @@ class PdfSignerTest {
 
     companion object {
         private lateinit var pki: TestPki
-        private val fontFile = File("src/main/assets/fonts/DejaVuSans.ttf")
+        private val fontDir = File("src/main/assets/fonts")
         private val outDir = File("build/test-output").apply { mkdirs() }
 
         @BeforeClass @JvmStatic
         fun setUp() { pki = TestPki() }
     }
 
-    private val signer = PdfSigner { fontFile.inputStream() }
+    private val signer = PdfSigner(SignatureFonts({ File(fontDir, "Inter-Regular.ttf").inputStream() }, { File(fontDir, "Inter-SemiBold.ttf").inputStream() }))
     private val box = PdfRect(350f, 60f, 200f, 70f)
 
     private fun samplePdf(pages: Int = 2, rotateSecond: Boolean = false): ByteArray = PDDocument().use { doc ->

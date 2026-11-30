@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import app.pdfsigner.core.HttpTimestampSource
 import app.pdfsigner.core.PdfRect
 import app.pdfsigner.core.PdfSigner
+import app.pdfsigner.core.SignatureFonts
 import app.pdfsigner.core.SignatureRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -69,7 +70,9 @@ private fun SignScreen(activity: ComponentActivity, initialPdf: Uri?) {
     var status by remember { mutableStateOf("Open a PDF to start.") }
 
     val resolver = activity.contentResolver
-    val signer = remember { PdfSigner { activity.assets.open("fonts/DejaVuSans.ttf") } }
+    val signer = remember {
+        PdfSigner(SignatureFonts({ activity.assets.open("fonts/Inter-Regular.ttf") }, { activity.assets.open("fonts/Inter-SemiBold.ttf") }))
+    }
 
     fun displayName(uri: Uri): String =
         resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->

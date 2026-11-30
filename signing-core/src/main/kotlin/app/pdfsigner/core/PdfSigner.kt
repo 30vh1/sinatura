@@ -9,7 +9,6 @@ import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.PDResources
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.common.PDStream
-import com.tom_roush.pdfbox.pdmodel.font.PDFont
 import com.tom_roush.pdfbox.pdmodel.font.PDType0Font
 import com.tom_roush.pdfbox.pdmodel.graphics.form.PDFormXObject
 import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceDictionary
@@ -23,18 +22,15 @@ import org.bouncycastle.asn1.x500.style.BCStyle
 import org.bouncycastle.asn1.x500.style.IETFUtils
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.io.InputStream
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Locale
 
 /**
  * Adds a visible PAdES signature to a PDF as an incremental update, so any signatures already
  * in the file stay valid.
  *
- * @param fontProvider opens a TrueType font used to draw the signature box (embedded as a subset).
+ * @param fonts TrueType fonts used to draw the signature box (embedded as subsets).
  */
-class PdfSigner(private val fontProvider: () -> InputStream) {
+class PdfSigner(private val fonts: SignatureFonts) {
 
     fun sign(
         pdf: ByteArray,
@@ -121,62 +117,12 @@ class PdfSigner(private val fontProvider: () -> InputStream) {
         appearance.setNormalAppearance(stream)
         widget.appearance = appearance
 
-        val font = fontProvider().use { PDType0Font.load(doc, it, true) }
-        val lines = buildList {
-            add(sanitize(font, "Digitally signed by"))
-            add(sanitize(font, signerName))
-            add(sanitize(font, "Date: " + DATE_FORMAT.format(signingTime.time)))
-            request.reason?.takeIf { it.isNotBlank() }?.let { add(sanitize(font, "Reason: $it")) }
-            request.location?.takeIf { it.isNotBlank() }?.let { add(sanitize(font, "Location: $it")) }
-        }
-        PDPageContentStream(doc, stream).use { cs -> drawBox(cs, font, lines, boxW, boxH) }
+        val regular = fonts.regular().use { PDType0Font.load(doc, it, true) }
+        val semiBold = fonts.semiBold().use { PDType0Font.load(doc, it, true) }
+        val text = AppearanceText(signerName, signingTime, request.reason, request.location)
+        PDPageContentStream(doc, stream).use { cs -> SignatureAppearance.draw(cs, regular, semiBold, text, boxW, boxH) }
 
         ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
-    }
-
-    private fun drawBox(cs: PDPageContentStream, font: PDFont, lines: List<String>, w: Float, h: Float) {
-        val border = 1f
-        cs.setNonStrokingColor(0.95f, 0.97f, 1f)
-        cs.addRect(0f, 0f, w, h)
-        cs.fill()
-        cs.setStrokingColor(0.15f, 0.3f, 0.6f)
-        cs.setLineWidth(border)
-        cs.addRect(border / 2, border / 2, w - border, h - border)
-        cs.stroke()
-
-        val padding = minOf(w, h) * 0.06f + 2f
-        val availW = w - 2 * padding
-        val availH = h - 2 * padding
-        val lineSpacing = 1.2f
-        val widest = lines.maxOf { font.getStringWidth(it) / 1000f }.coerceAtLeast(0.001f)
-        val fontSize = minOf(availW / widest, availH / (lines.size * lineSpacing), 14f).coerceAtLeast(1f)
-        val leading = fontSize * lineSpacing
-
-        cs.setNonStrokingColor(0.1f, 0.1f, 0.1f)
-        cs.beginText()
-        cs.setFont(font, fontSize)
-        cs.setLeading(leading)
-        val textHeight = leading * lines.size
-        cs.newLineAtOffset(padding, padding + (availH + textHeight) / 2 - fontSize)
-        lines.forEach { cs.showText(it); cs.newLine() }
-        cs.endText()
-    }
-
-    /** Replaces characters the embedded font cannot draw, so exotic names never break signing. */
-    private fun sanitize(font: PDFont, text: String): String = buildString {
-        var i = 0
-        while (i < text.length) {
-            val cp = text.codePointAt(i)
-            val s = String(Character.toChars(cp))
-            append(
-                try {
-                    font.encode(s); s
-                } catch (e: Exception) {
-                    "?"
-                },
-            )
-            i += Character.charCount(cp)
-        }
     }
 
     /** A document certified with "no changes allowed" (DocMDP P=1) must not get new signatures. */
@@ -198,7 +144,6 @@ class PdfSigner(private val fontProvider: () -> InputStream) {
 
     companion object {
         private val SUBFILTER_ETSI_CADES_DETACHED: COSName = COSName.getPDFName("ETSI.CAdES.detached")
-        private val DATE_FORMAT get() = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US)
 
         fun commonName(identity: SigningIdentity): String {
             val name = X500Name.getInstance(identity.signerCertificate.subjectX500Principal.encoded)
