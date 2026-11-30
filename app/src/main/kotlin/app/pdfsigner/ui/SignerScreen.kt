@@ -94,6 +94,8 @@ data class SignerUiState(
     val accent: Int = AccentColors.presets.first(),
     val useTimestamp: Boolean = true,
     val signed: Boolean = false,
+    /** False for read-only PDFs from other apps: the Overwrite action is hidden. */
+    val canOverwrite: Boolean = true,
     val busy: Boolean = false,
     val notice: Notice? = null,
     val stampLabel: String = "",
@@ -309,7 +311,7 @@ private fun SignedPanel(state: SignerUiState, actions: SignerActions) {
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ActionTile(AppIcons.Download, stringResource(R.string.save_as), actions::saveAs)
-        ActionTile(Icons.Rounded.Refresh, stringResource(R.string.overwrite), actions::overwrite)
+        if (state.canOverwrite) ActionTile(Icons.Rounded.Refresh, stringResource(R.string.overwrite), actions::overwrite)
         ActionTile(Icons.Rounded.Share, stringResource(R.string.share), actions::share)
     }
     TextButton(onClick = actions::signAgain, modifier = Modifier.fillMaxWidth()) {

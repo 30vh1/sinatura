@@ -31,3 +31,6 @@ Signed sample PDFs are written to `signing-core/build/test-output/`.
 1. Install a certificate with its private key: copy a `.p12`/`.pfx` to the phone, then
    Settings > Security > Encryption & credentials > Install a certificate > VPN & app user certificate.
 2. Install the debug APK, open a PDF, choose the certificate, sign, save.
+3. Or pick **PDF Signer** from *Open with* / *Share* on any PDF (file manager, mail, browser
+   downloads): the app opens straight into signature placement. PDFs received this way are
+   usually read-only, so *Overwrite* is hidden and you save a copy or share it instead.

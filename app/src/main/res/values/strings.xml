@@ -54,4 +54,5 @@
     <string name="sign_document">Sign document</string>
     <string name="signed_title">Document signed</string>
     <string name="signed_by_fmt">Signed by %1$s</string>
+    <string name="read_only_hint">This PDF came from another app and can’t be overwritten. Save a copy or share it.</string>
 </resources>

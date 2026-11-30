@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val incoming = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data
+        val incoming = IncomingPdf.from(intent)
         setContent { PdfSignerTheme { SignerController(this, incoming) } }
     }
 }
@@ -58,7 +58,14 @@ class MainActivity : ComponentActivity() {
 private const val DEFAULT_TSA = "http://timestamp.digicert.com"
 
 /** A PDF loaded in memory plus what the viewer needs. */
-private class OpenDoc(val uri: Uri, val name: String, val bytes: ByteArray, val pages: List<PageGeometry>)
+private class OpenDoc(
+    val uri: Uri,
+    val name: String,
+    val bytes: ByteArray,
+    val pages: List<PageGeometry>,
+    /** False when the source is read-only (typical for "Open with" / "Share"), so only Save as / Share apply. */
+    val canOverwrite: Boolean,
+)
 
 /** Owns the app state and side effects; SignerScreen only draws it. */
 @Composable
@@ -89,7 +96,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
     fun displayName(uri: Uri): String =
         resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
-        } ?: "document.pdf"
+        } ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.endsWith(".pdf", ignoreCase = true) } ?: "document.pdf"
 
     // What the viewer shows: the signed result once there is one, otherwise the open document.
     val viewBytes = signed ?: doc?.bytes
@@ -113,7 +120,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
         runCatching {
             val bytes = withContext(Dispatchers.IO) { resolver.openInputStream(uri)!!.use { it.readBytes() } }
             val pages = withContext(Dispatchers.Default) { PageGeometry.readAll(bytes) }
-            OpenDoc(uri, displayName(uri), bytes, pages)
+            OpenDoc(uri, displayName(uri), bytes, pages, IncomingPdf.canOverwrite(activity, uri))
         }.onSuccess {
             doc = it; signed = null; pageIndex = 0; notice = null
             val first = it.pages.first()
@@ -177,7 +184,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
         override fun pageWidthChanged(px: Int) { viewWidthPx = px }
         override fun saveAs() = saveAs.launch(signedFileName())
         override fun overwrite() { val d = doc; val s = signed; if (d != null && s != null) write(d.uri, s) }
-        override fun signAgain() { val d = doc; val s = signed ?: return; if (d != null) doc = OpenDoc(d.uri, d.name, s, d.pages); signed = null; notice = null }
+        override fun signAgain() { val d = doc; val s = signed ?: return; if (d != null) doc = OpenDoc(d.uri, d.name, s, d.pages, d.canOverwrite); signed = null; notice = null }
 
         override fun share() {
             val bytes = signed ?: return
@@ -215,7 +222,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
                     withContext(Dispatchers.Default) {
                         signer.sign(d.bytes, request, id, if (useTimestamp) HttpTimestampSource(DEFAULT_TSA) else null)
                     }
-                }.onSuccess { signed = it }
+                }.onSuccess { signed = it; if (!d.canOverwrite) info(activity.getString(R.string.read_only_hint)) }
                     .onFailure { error(activity.getString(R.string.status_sign_failed, it.message)) }
                 busy = false
             }
@@ -237,6 +244,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
             accent = accent,
             useTimestamp = useTimestamp,
             signed = signed != null,
+            canOverwrite = d?.canOverwrite ?: true,
             busy = busy,
             notice = notice,
             stampLabel = activity.getString(R.string.stamp_label),

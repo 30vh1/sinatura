@@ -52,4 +52,5 @@
     <string name="sign_document">Asinar documento</string>
     <string name="signed_title">Documento asinado</string>
     <string name="signed_by_fmt">Asinado por %1$s</string>
+    <string name="read_only_hint">Este PDF vén doutra app e non se pode sobrescribir. Garda unha copia ou compárteo.</string>
 </resources>
