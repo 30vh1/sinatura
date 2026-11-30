@@ -2,6 +2,7 @@ package app.pdfsigner.core
 
 import java.security.PrivateKey
 import java.security.cert.X509Certificate
+import java.util.Locale
 
 /** A rectangle in PDF user space: origin at the bottom-left of the page, units are points (1/72 inch). */
 data class PdfRect(val x: Float, val y: Float, val width: Float, val height: Float) {
@@ -19,6 +20,10 @@ data class SignatureRequest(
     val reason: String? = null,
     val location: String? = null,
     val contactInfo: String? = null,
+    /** Heading drawn on the stamp, already translated (e.g. "FIRMADO DIGITALMENTE"). */
+    val stampLabel: String = "DIGITALLY SIGNED",
+    /** Language used to format the date on the stamp. */
+    val locale: Locale = Locale.US,
 )
 
 /**

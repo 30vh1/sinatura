@@ -19,12 +19,14 @@ internal data class AppearanceText(
     val signingTime: Calendar,
     val reason: String?,
     val location: String?,
+    val label: String,
+    val locale: Locale,
 )
 
 /**
  * Draws a card-style signature stamp: white rounded card with a hairline border, a blue check
  * badge on the left (dropped when the box is too narrow), and three tiers of text:
- * a small "DIGITALLY SIGNED" label, the signer's name, and the date plus reason/location.
+ * a small translated label (e.g. "DIGITALLY SIGNED"), the signer's name, and the date plus reason/location.
  */
 internal object SignatureAppearance {
     private val ACCENT = rgb(0x25, 0x63, 0xEB)
@@ -69,9 +71,10 @@ internal object SignatureAppearance {
         }
 
         // Text tiers
-        val label = sanitize(semiBold, "DIGITALLY SIGNED")
+        val label = sanitize(semiBold, text.label.uppercase(text.locale))
         val name = sanitize(semiBold, text.signerName)
-        val date = sanitize(regular, DATE_FORMAT.format(text.signingTime.time))
+        val date = sanitize(regular, SimpleDateFormat("d MMM yyyy, HH:mm:ss z", text.locale)
+            .apply { timeZone = text.signingTime.timeZone }.format(text.signingTime.time))
         val extra = listOfNotNull(text.reason?.takeIf { it.isNotBlank() }, text.location?.takeIf { it.isNotBlank() })
             .joinToString("  ·  ").takeIf { it.isNotEmpty() }?.let { sanitize(regular, it) }
 
@@ -121,8 +124,6 @@ internal object SignatureAppearance {
             i += Character.charCount(cp)
         }
     }
-
-    private val DATE_FORMAT get() = SimpleDateFormat("d MMM yyyy, HH:mm:ss z", Locale.US)
 
     private const val K = 0.5523f // Bézier circle constant
 

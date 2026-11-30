@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pdfsigner.core.HttpTimestampSource
 import app.pdfsigner.core.PdfRect
@@ -67,7 +68,7 @@ private fun SignScreen(activity: ComponentActivity, initialPdf: Uri?) {
     var useTimestamp by remember { mutableStateOf(true) }
     var signed by remember { mutableStateOf<ByteArray?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("Open a PDF to start.") }
+    var status by remember { mutableStateOf(activity.getString(R.string.status_start)) }
 
     val resolver = activity.contentResolver
     val signer = remember {
@@ -84,14 +85,14 @@ private fun SignScreen(activity: ComponentActivity, initialPdf: Uri?) {
             withContext(Dispatchers.IO) {
                 resolver.openOutputStream(uri, mode)!!.use { it.write(bytes) }
             }
-            "Saved ${displayName(uri)}."
-        }.getOrElse { "Could not save: ${it.message}" }
+            activity.getString(R.string.status_saved, displayName(uri))
+        }.getOrElse { activity.getString(R.string.status_save_failed, it.message) }
     }
 
     val openPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             pdfUri = uri; signed = null
-            status = "Opened ${displayName(uri)}."
+            status = activity.getString(R.string.status_opened, displayName(uri))
         }
     }
     val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
@@ -103,21 +104,21 @@ private fun SignScreen(activity: ComponentActivity, initialPdf: Uri?) {
         Modifier.fillMaxSize().systemBarsPadding().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("PDF Signer", style = MaterialTheme.typography.headlineMedium)
-        Text(pdfUri?.let { "Document: ${displayName(it)}" } ?: "No document")
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+        Text(pdfUri?.let { stringResource(R.string.document_fmt, displayName(it)) } ?: stringResource(R.string.no_document))
         Button(onClick = { openPdf.launch(arrayOf("application/pdf")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-            Text("Open PDF")
+            Text(stringResource(R.string.open_pdf))
         }
 
-        Text(alias?.let { "Certificate: $it" } ?: "No certificate selected")
+        Text(alias?.let { stringResource(R.string.certificate_fmt, it) } ?: stringResource(R.string.no_certificate))
         OutlinedButton(
             onClick = { scope.launch { DeviceCertificates.choose(activity, alias)?.let { alias = it } } },
             enabled = !busy, modifier = Modifier.fillMaxWidth(),
-        ) { Text("Choose certificate") }
+        ) { Text(stringResource(R.string.choose_certificate)) }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = useTimestamp, onCheckedChange = { useTimestamp = it })
-            Text("Add trusted timestamp (needs internet)")
+            Text(stringResource(R.string.add_timestamp))
         }
 
         Button(
@@ -126,7 +127,7 @@ private fun SignScreen(activity: ComponentActivity, initialPdf: Uri?) {
             onClick = {
                 val uri = pdfUri ?: return@Button
                 val a = alias ?: return@Button
-                busy = true; status = "Signing…"
+                busy = true; status = activity.getString(R.string.status_signing)
                 scope.launch {
                     status = runCatching {
                         val identity = DeviceCertificates.load(activity, a)
@@ -135,23 +136,30 @@ private fun SignScreen(activity: ComponentActivity, initialPdf: Uri?) {
                             signer.sign(
                                 input,
                                 // Spike: fixed box near the bottom-right of page 1 (A4 coordinates).
-                                SignatureRequest(pageIndex = 0, rect = PdfRect(340f, 40f, 220f, 70f)),
+                                SignatureRequest(
+                                    pageIndex = 0,
+                                    rect = PdfRect(340f, 40f, 220f, 70f),
+                                    stampLabel = activity.getString(R.string.stamp_label),
+                                    locale = activity.resources.configuration.locales[0],
+                                ),
                                 identity,
                                 if (useTimestamp) HttpTimestampSource(DEFAULT_TSA) else null,
                             )
                         }
                         signed = bytes
-                        "Signed. Save it under a new name or overwrite the original."
-                    }.getOrElse { "Signing failed: ${it.message}" }
+                        activity.getString(R.string.status_signed)
+                    }.getOrElse { activity.getString(R.string.status_sign_failed, it.message) }
                     busy = false
                 }
             },
-        ) { Text("Sign") }
+        ) { Text(stringResource(R.string.sign)) }
 
         if (signed != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { saveAs.launch(displayName(pdfUri!!).removeSuffix(".pdf") + "-signed.pdf") }) { Text("Save as…") }
-                OutlinedButton(onClick = { write(pdfUri!!, signed!!, "wt") }) { Text("Overwrite") }
+                Button(onClick = { saveAs.launch(displayName(pdfUri!!).removeSuffix(".pdf") + activity.getString(R.string.signed_file_suffix) + ".pdf") }) {
+                    Text(stringResource(R.string.save_as))
+                }
+                OutlinedButton(onClick = { write(pdfUri!!, signed!!, "wt") }) { Text(stringResource(R.string.overwrite)) }
             }
         }
 

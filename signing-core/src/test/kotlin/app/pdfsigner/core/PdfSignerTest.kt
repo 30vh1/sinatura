@@ -105,6 +105,15 @@ class PdfSignerTest {
         assertCryptographicallyValid(validate(out), 1, SignatureLevel.PAdES_BASELINE_B)
     }
 
+    @Test fun translatedStampsSign() {
+        for ((tag, label) in listOf("es" to "Firmado digitalmente", "gl" to "Asinado dixitalmente")) {
+            val req = SignatureRequest(0, box, reason = "Aprobado", location = "A Coruña", stampLabel = label, locale = java.util.Locale.forLanguageTag(tag))
+            val out = signer.sign(samplePdf(), req, pki.signer())
+            File(outDir, "stamp-$tag.pdf").writeBytes(out)
+            assertCryptographicallyValid(validate(out), 1, SignatureLevel.PAdES_BASELINE_B)
+        }
+    }
+
     @Test fun badPageIsRejected() {
         assertThrows(IllegalArgumentException::class.java) {
             signer.sign(samplePdf(pages = 1), SignatureRequest(3, box), pki.signer())

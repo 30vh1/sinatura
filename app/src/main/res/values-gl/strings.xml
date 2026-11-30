@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Asinador PDF</string>
+    <string name="no_document">Ningún documento</string>
+    <string name="document_fmt">Documento: %1$s</string>
+    <string name="open_pdf">Abrir PDF</string>
+    <string name="no_certificate">Ningún certificado seleccionado</string>
+    <string name="certificate_fmt">Certificado: %1$s</string>
+    <string name="choose_certificate">Escoller certificado</string>
+    <string name="add_timestamp">Engadir selo de tempo de confianza (precisa internet)</string>
+    <string name="sign">Asinar</string>
+    <string name="save_as">Gardar como…</string>
+    <string name="overwrite">Sobrescribir</string>
+    <string name="status_start">Abre un PDF para comezar.</string>
+    <string name="status_opened">Abriuse %1$s.</string>
+    <string name="status_signing">Asinando…</string>
+    <string name="status_signed">Asinado. Gárdao cun nome novo ou sobrescribe o orixinal.</string>
+    <string name="status_sign_failed">Erro ao asinar: %1$s</string>
+    <string name="status_saved">Gardouse %1$s.</string>
+    <string name="status_save_failed">Non se puido gardar: %1$s</string>
+    <string name="stamp_label">Asinado dixitalmente</string>
+    <string name="signed_file_suffix">-asinado</string>
+</resources>

@@ -1,3 +1,24 @@
 <resources>
     <string name="app_name">PDF Signer</string>
+    <string name="no_document">No document</string>
+    <string name="document_fmt">Document: %1$s</string>
+    <string name="open_pdf">Open PDF</string>
+    <string name="no_certificate">No certificate selected</string>
+    <string name="certificate_fmt">Certificate: %1$s</string>
+    <string name="choose_certificate">Choose certificate</string>
+    <string name="add_timestamp">Add trusted timestamp (needs internet)</string>
+    <string name="sign">Sign</string>
+    <string name="save_as">Save as…</string>
+    <string name="overwrite">Overwrite</string>
+    <string name="status_start">Open a PDF to start.</string>
+    <string name="status_opened">Opened %1$s.</string>
+    <string name="status_signing">Signing…</string>
+    <string name="status_signed">Signed. Save it under a new name or overwrite the original.</string>
+    <string name="status_sign_failed">Signing failed: %1$s</string>
+    <string name="status_saved">Saved %1$s.</string>
+    <string name="status_save_failed">Could not save: %1$s</string>
+    <!-- Heading on the visible signature stamp inside the PDF. -->
+    <string name="stamp_label">Digitally signed</string>
+    <!-- Appended to the file name when saving a signed copy. -->
+    <string name="signed_file_suffix">-signed</string>
 </resources>

@@ -119,7 +119,7 @@ class PdfSigner(private val fonts: SignatureFonts) {
 
         val regular = fonts.regular().use { PDType0Font.load(doc, it, true) }
         val semiBold = fonts.semiBold().use { PDType0Font.load(doc, it, true) }
-        val text = AppearanceText(signerName, signingTime, request.reason, request.location)
+        val text = AppearanceText(signerName, signingTime, request.reason, request.location, request.stampLabel, request.locale)
         PDPageContentStream(doc, stream).use { cs -> SignatureAppearance.draw(cs, regular, semiBold, text, boxW, boxH) }
 
         ByteArrayOutputStream().also { doc.save(it) }.toByteArray()
