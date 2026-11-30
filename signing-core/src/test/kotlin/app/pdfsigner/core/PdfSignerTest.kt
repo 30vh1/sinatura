@@ -132,6 +132,39 @@ class PdfSignerTest {
         }
     }
 
+    @Test fun longTermValidationIsPadesBaselineLta() {
+        Thread.sleep(1100) // CRLs have one-second resolution; keep them clearly after the timestamp
+        val out = signer.sign(samplePdf(), SignatureRequest(0, box), pki.signer(), pki.tsa, revocationSource = pki.revocation)
+        File(outDir, "ltv-lta.pdf").writeBytes(out)
+        val reports = validate(out)
+        val s = reports.diagnosticData.signatures.single()
+        println("DSS LTV: ${s.signatureFormat} -> ${reports.simpleReport.getIndication(s.id)} / ${reports.simpleReport.getSubIndication(s.id)} errors=${reports.simpleReport.getAdESValidationErrors(s.id).map { it.value }}")
+        assertEquals(SignatureLevel.PAdES_BASELINE_LTA, s.signatureFormat)
+        assertTrue(s.isSignatureIntact && s.isSignatureValid)
+        // With revocation data embedded, offline validation now fully passes.
+        assertEquals(Indication.TOTAL_PASSED, reports.simpleReport.getIndication(s.id))
+        assertTrue(pki.crlRequests > 0)
+    }
+
+    @Test fun ltvOnSecondSignatureKeepsBothValid() {
+        val once = signer.sign(samplePdf(), SignatureRequest(0, box), pki.signer("Alice"), pki.tsa, revocationSource = pki.revocation)
+        Thread.sleep(1100)
+        val twice = signer.sign(once, SignatureRequest(1, box), pki.signer("Bob"), pki.tsa, revocationSource = pki.revocation)
+        File(outDir, "ltv-two.pdf").writeBytes(twice)
+        val reports = validate(twice)
+        val sigs = reports.diagnosticData.signatures
+        assertEquals(2, sigs.size)
+        sigs.forEach {
+            println("DSS LTV2: ${it.signingCertificate.commonName} ${it.signatureFormat} -> ${reports.simpleReport.getIndication(it.id)} ${reports.simpleReport.getAdESValidationErrors(it.id).map { e -> e.value }}")
+            assertTrue(it.isSignatureIntact && it.isSignatureValid)
+            assertEquals(SignatureLevel.PAdES_BASELINE_LTA, it.signatureFormat)
+        }
+    }
+
+    @Test fun crlUrlIsReadFromCertificate() {
+        assertEquals(listOf(CRL_URL), HttpRevocationSource.crlUrls(pki.signer().signerCertificate))
+    }
+
     @Test fun badPageIsRejected() {
         assertThrows(IllegalArgumentException::class.java) {
             signer.sign(samplePdf(pages = 1), SignatureRequest(3, box), pki.signer())

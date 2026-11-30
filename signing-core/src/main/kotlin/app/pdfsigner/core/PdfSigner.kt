@@ -38,6 +38,22 @@ class PdfSigner(private val fonts: SignatureFonts) {
         identity: SigningIdentity,
         timestampSource: TimestampSource? = null,
         signingTime: Calendar = Calendar.getInstance(),
+        /** When set, makes the signature long-term verifiable (B-LT, and B-LTA if [timestampSource] is set too). */
+        revocationSource: RevocationSource? = null,
+    ): ByteArray {
+        val signed = signOnly(pdf, request, identity, timestampSource, signingTime)
+        if (revocationSource == null) return signed
+        val ltv = LtvEnabler(revocationSource)
+        val withDss = ltv.addValidationData(signed).pdf
+        return if (timestampSource != null) ltv.addDocumentTimestamp(withDss, timestampSource) else withDss
+    }
+
+    private fun signOnly(
+        pdf: ByteArray,
+        request: SignatureRequest,
+        identity: SigningIdentity,
+        timestampSource: TimestampSource?,
+        signingTime: Calendar,
     ): ByteArray {
         // Fail early on unsupported keys, before touching the document.
         CmsSigner.signatureAlgorithm(identity)

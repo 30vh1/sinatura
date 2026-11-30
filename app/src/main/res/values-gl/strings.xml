@@ -57,4 +57,6 @@
     <string name="about_privacy">Privacidade: os teus documentos e claves nunca saen do teu dispositivo. A aplicación non recolle ningún dato. Se activas o selo de tempo de confianza, só se envía un resumo criptográfico (hash) da sinatura ao servizo de selado de tempo de DigiCert.</string>
     <string name="about_licenses">Software de código aberto</string>
     <string name="read_only_hint">Este PDF vén doutra app e non se pode sobrescribir. Garda unha copia ou compárteo.</string>
+    <string name="ltv_title">Validación a longo prazo</string>
+    <string name="ltv_body">Inclúe o estado dos certificados e un selo de tempo do documento para que a sinatura se poida comprobar durante anos</string>
 </resources>

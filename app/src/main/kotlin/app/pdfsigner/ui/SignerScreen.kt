@@ -94,6 +94,7 @@ data class SignerUiState(
     val cert: CertInfo? = null,
     val accent: Int = AccentColors.presets.first(),
     val useTimestamp: Boolean = true,
+    val useLtv: Boolean = true,
     val signed: Boolean = false,
     /** False for read-only PDFs from other apps: the Overwrite action is hidden. */
     val canOverwrite: Boolean = true,
@@ -111,6 +112,7 @@ interface SignerActions {
     fun importCertificate() {}
     fun setAccent(rgb: Int) {}
     fun setTimestamp(enabled: Boolean) {}
+    fun setLtv(enabled: Boolean) {}
     fun previousPage() {}
     fun nextPage() {}
     fun sign() {}
@@ -322,6 +324,11 @@ private fun SignPanel(state: SignerUiState, actions: SignerActions) {
     // Timestamp
     SectionRow(AppIcons.Clock, stringResource(R.string.timestamp_title), stringResource(R.string.timestamp_body), onClick = { actions.setTimestamp(!state.useTimestamp) }) {
         Switch(checked = state.useTimestamp, onCheckedChange = actions::setTimestamp)
+    }
+    AnimatedVisibility(state.useTimestamp) {
+        SectionRow(AppIcons.Shield, stringResource(R.string.ltv_title), stringResource(R.string.ltv_body), onClick = { actions.setLtv(!state.useLtv) }) {
+            Switch(checked = state.useLtv, onCheckedChange = actions::setLtv)
+        }
     }
 
     PrimaryButton(

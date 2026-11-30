@@ -27,6 +27,8 @@ import java.util.Date
 import java.util.concurrent.atomic.AtomicLong
 
 /** A throwaway PKI for tests: root CA, a signer (RSA or EC) and a timestamping authority. */
+const val CRL_URL = "http://crl.test.invalid/root.crl"
+
 class TestPki {
     private val serials = AtomicLong(1000)
     private val now = System.currentTimeMillis()
@@ -53,6 +55,22 @@ class TestPki {
         gen.generate(req, BigInteger.valueOf(serials.incrementAndGet()), Date())
     }
 
+    /** CRLs fetched by URL, as a real CA would publish them; a test can revoke serials. */
+    val revokedSerials = mutableSetOf<BigInteger>()
+    var crlRequests = 0
+    val revocation = object : RevocationSource {
+        override fun ocsp(cert: X509Certificate, issuer: X509Certificate): ByteArray? = null
+        override fun crl(cert: X509Certificate): ByteArray? {
+            if (HttpRevocationSource.crlUrls(cert) != listOf(CRL_URL)) return null
+            crlRequests++
+            val now = Date()
+            val b = org.bouncycastle.cert.X509v2CRLBuilder(X500Name.getInstance(root.subjectX500Principal.encoded), now)
+            b.setNextUpdate(Date(now.time + 7 * 86_400_000L))
+            revokedSerials.forEach { b.addCRLEntry(it, now, org.bouncycastle.asn1.x509.CRLReason.keyCompromise) }
+            return b.build(JcaContentSignerBuilder("SHA256withRSA").build(rootKeys.private)).encoded
+        }
+    }
+
     private fun issue(
         subject: String, subjectKeys: KeyPair, issuer: X509Certificate?, issuerKeys: KeyPair,
         ca: Boolean, keyUsage: Int = KeyUsage.keyCertSign or KeyUsage.cRLSign, tsa: Boolean = false,
@@ -65,6 +83,13 @@ class TestPki {
         builder.addExtension(Extension.basicConstraints, true, BasicConstraints(ca))
         builder.addExtension(Extension.keyUsage, true, KeyUsage(keyUsage))
         if (tsa) builder.addExtension(Extension.extendedKeyUsage, true, ExtendedKeyUsage(KeyPurposeId.id_kp_timeStamping))
+        if (!ca) builder.addExtension(
+            Extension.cRLDistributionPoints, false,
+            org.bouncycastle.asn1.x509.CRLDistPoint(arrayOf(org.bouncycastle.asn1.x509.DistributionPoint(
+                org.bouncycastle.asn1.x509.DistributionPointName(org.bouncycastle.asn1.x509.GeneralNames(
+                    org.bouncycastle.asn1.x509.GeneralName(org.bouncycastle.asn1.x509.GeneralName.uniformResourceIdentifier, CRL_URL))),
+                null, null))),
+        )
         val signer = JcaContentSignerBuilder("SHA256withRSA").build(issuerKeys.private)
         return JcaX509CertificateConverter().getCertificate(builder.build(signer))
     }

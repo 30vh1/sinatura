@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
+import app.pdfsigner.core.HttpRevocationSource
 import app.pdfsigner.core.HttpTimestampSource
 import app.pdfsigner.core.PageGeometry
 import app.pdfsigner.core.PdfSigner
@@ -81,6 +82,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
     var identity by remember { mutableStateOf<SigningIdentity?>(null) }
     var accent by remember { mutableIntStateOf(AccentColors.load(activity)) }
     var useTimestamp by remember { mutableStateOf(true) }
+    var useLtv by remember { mutableStateOf(true) }
     var signed by remember { mutableStateOf<ByteArray?>(null) }
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<Notice?>(null) }
@@ -179,6 +181,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
         override fun importCertificate() = pickCertFile.launch(arrayOf("application/x-pkcs12", "application/pkcs12", "application/octet-stream"))
         override fun setAccent(rgb: Int) { accent = rgb; AccentColors.save(activity, rgb) }
         override fun setTimestamp(enabled: Boolean) { useTimestamp = enabled }
+        override fun setLtv(enabled: Boolean) { useLtv = enabled }
         override fun previousPage() { if (pageIndex > 0) pageIndex-- }
         override fun nextPage() { if (pageIndex < (doc?.pages?.size ?: 1) - 1) pageIndex++ }
         override fun pageWidthChanged(px: Int) { viewWidthPx = px }
@@ -220,7 +223,11 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
                         accentColor = accent,
                     )
                     withContext(Dispatchers.Default) {
-                        signer.sign(d.bytes, request, id, if (useTimestamp) HttpTimestampSource(DEFAULT_TSA) else null)
+                        signer.sign(
+                            d.bytes, request, id,
+                            timestampSource = if (useTimestamp) HttpTimestampSource(DEFAULT_TSA) else null,
+                            revocationSource = if (useTimestamp && useLtv) HttpRevocationSource() else null,
+                        )
                     }
                 }.onSuccess { signed = it; if (!d.canOverwrite) info(activity.getString(R.string.read_only_hint)) }
                     .onFailure { error(activity.getString(R.string.status_sign_failed, it.message)) }
@@ -243,6 +250,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
             cert = identity?.let { certInfo(it, locale) },
             accent = accent,
             useTimestamp = useTimestamp,
+            useLtv = useLtv,
             signed = signed != null,
             canOverwrite = d?.canOverwrite ?: true,
             busy = busy,
