@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -98,6 +99,7 @@ data class SignerUiState(
     val notice: Notice? = null,
     val stampLabel: String = "",
     val stampDate: String = "",
+    val appVersion: String = "",
 )
 
 interface SignerActions {
@@ -153,7 +155,38 @@ private fun WelcomeScreen(state: SignerUiState, actions: SignerActions) {
             Icon(Icons.Rounded.Lock, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.import_certificate))
         }
+        var showAbout by remember { mutableStateOf(false) }
+        TextButton(onClick = { showAbout = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.about), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (showAbout) AboutDialog(state.appVersion) { showAbout = false }
     }
+}
+
+@Composable
+private fun AboutDialog(version: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { AppMark(56.dp) },
+        title = { Text("Sinatura $version") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.about_licenses), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "PdfBox-Android · Apache License 2.0\n" +
+                        "Apache PDFBox · Apache License 2.0\n" +
+                        "Bouncy Castle · MIT License\n" +
+                        "Inter typeface · SIL Open Font License 1.1\n" +
+                        "AndroidX, Jetpack Compose · Apache License 2.0\n" +
+                        "Kotlin, kotlinx.coroutines · Apache License 2.0",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+    )
 }
 
 @Composable

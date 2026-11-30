@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">Firmador PDF</string>
     <string name="no_document">Ningún documento</string>
     <string name="document_fmt">Documento: %1$s</string>
     <string name="open_pdf">Abrir PDF</string>
@@ -52,4 +51,9 @@
     <string name="sign_document">Firmar documento</string>
     <string name="signed_title">Documento firmado</string>
     <string name="signed_by_fmt">Firmado por %1$s</string>
+    <string name="about">Acerca de Sinatura</string>
+    <string name="ok">Aceptar</string>
+    <string name="about_body">Sinatura firma documentos PDF con los certificados instalados en tu dispositivo, usando el estándar PAdES, para que las firmas se puedan verificar en Adobe Acrobat y en los validadores de la UE. Es gratuita y no tiene anuncios.</string>
+    <string name="about_privacy">Privacidad: tus documentos y claves nunca salen de tu dispositivo. La aplicación no recoge ningún dato. Si activas el sello de tiempo de confianza, solo se envía un resumen criptográfico (hash) de la firma al servicio de sellado de tiempo de DigiCert.</string>
+    <string name="about_licenses">Software de código abierto</string>
 </resources>

@@ -241,6 +241,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
             notice = notice,
             stampLabel = activity.getString(R.string.stamp_label),
             stampDate = stampDate,
+            appVersion = remember { runCatching { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName }.getOrNull().orEmpty() },
         ),
         actions,
     )

@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">Asinador PDF</string>
     <string name="no_document">Ningún documento</string>
     <string name="document_fmt">Documento: %1$s</string>
     <string name="open_pdf">Abrir PDF</string>
@@ -52,4 +51,9 @@
     <string name="sign_document">Asinar documento</string>
     <string name="signed_title">Documento asinado</string>
     <string name="signed_by_fmt">Asinado por %1$s</string>
+    <string name="about">Acerca de Sinatura</string>
+    <string name="ok">Aceptar</string>
+    <string name="about_body">Sinatura asina documentos PDF cos certificados instalados no teu dispositivo, usando o estándar PAdES, para que as sinaturas se poidan verificar en Adobe Acrobat e nos validadores da UE. É gratuíta e non ten anuncios.</string>
+    <string name="about_privacy">Privacidade: os teus documentos e claves nunca saen do teu dispositivo. A aplicación non recolle ningún dato. Se activas o selo de tempo de confianza, só se envía un resumo criptográfico (hash) da sinatura ao servizo de selado de tempo de DigiCert.</string>
+    <string name="about_licenses">Software de código aberto</string>
 </resources>

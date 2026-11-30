@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PDF Signer</string>
+    <string name="app_name" translatable="false">Sinatura</string>
     <string name="no_document">No document</string>
     <string name="document_fmt">Document: %1$s</string>
     <string name="open_pdf">Open PDF</string>
@@ -54,4 +54,9 @@
     <string name="sign_document">Sign document</string>
     <string name="signed_title">Document signed</string>
     <string name="signed_by_fmt">Signed by %1$s</string>
+    <string name="about">About Sinatura</string>
+    <string name="ok">OK</string>
+    <string name="about_body">Sinatura signs PDF documents with the certificates installed on your device, using the PAdES standard, so signatures can be verified in Adobe Acrobat and EU validators. It is free and has no ads.</string>
+    <string name="about_privacy">Privacy: your documents and keys never leave your device. The app collects no data. If you turn on the trusted timestamp, only a cryptographic hash of the signature is sent to the DigiCert timestamp service.</string>
+    <string name="about_licenses">Open-source software</string>
 </resources>
