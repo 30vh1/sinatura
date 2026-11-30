@@ -18,6 +18,15 @@ import org.bouncycastle.asn1.ASN1ObjectIdentifier
 import org.bouncycastle.asn1.nist.NISTObjectIdentifiers
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier
 import org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder
+import org.bouncycastle.asn1.x509.CRLReason
+import org.bouncycastle.cert.X509v2CRLBuilder
+import org.bouncycastle.cert.jcajce.JcaX509CertificateHolder
+import org.bouncycastle.cert.ocsp.BasicOCSPRespBuilder
+import org.bouncycastle.cert.ocsp.CertificateID
+import org.bouncycastle.cert.ocsp.CertificateStatus
+import org.bouncycastle.cert.ocsp.OCSPRespBuilder
+import org.bouncycastle.cert.ocsp.RespID
+import org.bouncycastle.cert.ocsp.RevokedStatus
 import java.math.BigInteger
 import java.security.KeyPair
 import java.security.KeyPairGenerator
@@ -34,12 +43,32 @@ class TestPki {
     private val now = System.currentTimeMillis()
 
     val rootKeys: KeyPair = rsa()
-    val root: X509Certificate = issue("CN=Test Root CA,O=PDF Signer Tests", rootKeys, null, rootKeys, ca = true)
+    val root: X509Certificate = issue("CN=Test Root CA,O=PDF Signer Tests", rootKeys, null, rootKeys, ca = true, validFromDays = -400, validToDays = 3650)
 
-    fun signer(cn: String = "José Núñez", ec: Boolean = false): SigningIdentity {
+    fun signer(cn: String = "José Núñez", ec: Boolean = false, validFromDays: Int = -1, validToDays: Int = 365): SigningIdentity {
         val keys = if (ec) ec() else rsa()
-        val cert = issue("CN=$cn,O=PDF Signer Tests,C=ES", keys, root, rootKeys, ca = false, keyUsage = KeyUsage.digitalSignature or KeyUsage.nonRepudiation)
+        val cert = issue("CN=$cn,O=PDF Signer Tests,C=ES", keys, root, rootKeys, ca = false,
+            keyUsage = KeyUsage.digitalSignature or KeyUsage.nonRepudiation, validFromDays = validFromDays, validToDays = validToDays)
         return SigningIdentity(keys.private, listOf(cert, root))
+    }
+
+    /** A CRL from the root listing [revoked] certificates with their revocation dates. */
+    fun crl(revoked: Map<X509Certificate, Date> = emptyMap()): ByteArray {
+        val builder = X509v2CRLBuilder(X500Name.getInstance(root.subjectX500Principal.encoded), Date(now - 60_000))
+        builder.setNextUpdate(Date(now + 7 * 86_400_000L))
+        revoked.forEach { (cert, at) -> builder.addCRLEntry(cert.serialNumber, at, CRLReason.keyCompromise) }
+        return builder.build(JcaContentSignerBuilder("SHA256withRSA").build(rootKeys.private)).encoded
+    }
+
+    /** An OCSP response signed directly by the root (the issuer) for [cert]. */
+    fun ocsp(cert: X509Certificate, revokedAt: Date? = null): ByteArray {
+        val digest = JcaDigestCalculatorProviderBuilder().build().get(CertificateID.HASH_SHA1)
+        val id = CertificateID(digest, JcaX509CertificateHolder(root), cert.serialNumber)
+        val builder = BasicOCSPRespBuilder(RespID(X500Name.getInstance(root.subjectX500Principal.encoded)))
+        val status = revokedAt?.let { RevokedStatus(it, CRLReason.keyCompromise) } ?: CertificateStatus.GOOD
+        builder.addResponse(id, status, Date(now - 60_000), Date(now + 86_400_000L))
+        val basic = builder.build(JcaContentSignerBuilder("SHA256withRSA").build(rootKeys.private), arrayOf(JcaX509CertificateHolder(root)), Date())
+        return OCSPRespBuilder().build(OCSPRespBuilder.SUCCESSFUL, basic).encoded
     }
 
     private val tsaKeys = rsa()
@@ -74,11 +103,12 @@ class TestPki {
     private fun issue(
         subject: String, subjectKeys: KeyPair, issuer: X509Certificate?, issuerKeys: KeyPair,
         ca: Boolean, keyUsage: Int = KeyUsage.keyCertSign or KeyUsage.cRLSign, tsa: Boolean = false,
+        validFromDays: Int = -1, validToDays: Int = 365,
     ): X509Certificate {
         val issuerName = issuer?.let { X500Name.getInstance(it.subjectX500Principal.encoded) } ?: X500Name(subject)
         val builder = JcaX509v3CertificateBuilder(
             issuerName, BigInteger.valueOf(serials.incrementAndGet()),
-            Date(now - 86_400_000L), Date(now + 365 * 86_400_000L), X500Name(subject), subjectKeys.public,
+            Date(now + validFromDays * 86_400_000L), Date(now + validToDays * 86_400_000L), X500Name(subject), subjectKeys.public,
         )
         builder.addExtension(Extension.basicConstraints, true, BasicConstraints(ca))
         builder.addExtension(Extension.keyUsage, true, KeyUsage(keyUsage))

@@ -171,3 +171,22 @@ class PdfSignerTest {
         }
     }
 }
+
+/** Our LTV output, read back by the app's own verifier (offline, trust = test root). */
+class LtvRoundTripTest {
+    @org.junit.Test fun ownVerifierSeesLongTermValidation() {
+        val pki = TestPki()
+        val font = File("src/main/assets/fonts")
+        val signer = PdfSigner(SignatureFonts({ File(font, "Inter-Regular.ttf").inputStream() }, { File(font, "Inter-SemiBold.ttf").inputStream() }))
+        val pdf = PDDocument().use { d -> d.addPage(PDPage(PDRectangle.A4)); ByteArrayOutputStream().also { d.save(it) }.toByteArray() }
+        Thread.sleep(1100)
+        val out = signer.sign(pdf, SignatureRequest(0, PdfRect(50f, 50f, 200f, 70f)), pki.signer(), pki.tsa, revocationSource = pki.revocation)
+        val report = app.pdfsigner.core.verify.SignatureVerifier(
+            listOf(app.pdfsigner.core.verify.TrustAnchor(pki.root, app.pdfsigner.core.verify.TrustSource.USER)),
+        ).verify(out)
+        report.signatures.forEach { println("VERIFIER: ${it.kind} ${it.signerName} ${it.status} ltv=${it.revocation} findings=${it.findings}") }
+        assertEquals(app.pdfsigner.core.verify.VerificationStatus.VALID, report.overall)
+        assertTrue(report.signatures.size == 2) // signature + document timestamp
+        assertTrue(report.signatures.all { it.revocation.isLtv })
+    }
+}
