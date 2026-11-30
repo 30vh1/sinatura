@@ -74,6 +74,7 @@ fun PlacementView(
     pageAspect: Float, // displayed width / height
     placement: BoxPlacement,
     showBox: Boolean = true,
+    accent: Color = Color(0xFF2F5BEA),
     modifier: Modifier = Modifier,
     stamp: @Composable (Modifier) -> Unit,
 ) {
@@ -86,7 +87,7 @@ fun PlacementView(
 
         Box(
             Modifier.fillMaxSize()
-                .shadow(4.dp, RoundedCornerShape(4.dp))
+                .shadow(10.dp, RoundedCornerShape(6.dp), ambientColor = Color(0x332F5BEA), spotColor = Color(0x332F5BEA))
                 .background(Color.White)
                 .pointerInput(Unit) { detectTapGestures { placement.centerAt(it.x / wPx, it.y / hPx) } },
         ) {
@@ -100,7 +101,7 @@ fun PlacementView(
             Modifier
                 .offset { IntOffset((placement.left * wPx).roundToInt(), (placement.top * hPx).roundToInt()) }
                 .size(boxW, boxH)
-                .border(1.5.dp, Color(0xFF2563EB).copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                .border(1.5.dp, accent.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
                 .pointerInput(Unit) {
                     detectDragGestures { change, drag -> change.consume(); placement.moveBy(drag.x / wPx, drag.y / hPx) }
                 },
@@ -121,7 +122,7 @@ fun PlacementView(
                 .size(handle)
                 .shadow(3.dp, CircleShape)
                 .background(Color.White, CircleShape)
-                .border(2.dp, Color(0xFF2563EB), CircleShape)
+                .border(2.5.dp, accent, CircleShape)
                 .pointerInput(Unit) {
                     detectDragGestures { change, drag -> change.consume(); placement.resizeBy(drag.x / wPx, drag.y / hPx, minW, minH) }
                 },

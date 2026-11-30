@@ -33,4 +33,23 @@
     <string name="open_another">Abrir outro PDF</string>
     <string name="status_open_failed">Non se puido abrir o PDF: %1$s</string>
     <string name="share_title">Compartir PDF asinado</string>
+    <string name="welcome_title">Asina PDF co teu certificado</string>
+    <string name="welcome_subtitle">Sinaturas dixitais con validez legal, feitas desde o teu móbil. As túas claves nunca saen do dispositivo.</string>
+    <string name="feature_keys_title">Os teus certificados, a salvo</string>
+    <string name="feature_keys_body">Usa os certificados instalados neste dispositivo a través do almacén seguro de Android.</string>
+    <string name="feature_valid_title">Válidas en todas partes</string>
+    <string name="feature_valid_body">Sinaturas PAdES estándar, verificables en Adobe Acrobat e nos validadores da UE.</string>
+    <string name="feature_share_title">Garda ou comparte</string>
+    <string name="feature_share_body">Sobrescribe o orixinal, garda unha copia asinada ou envíaa ao momento.</string>
+    <string name="close_document">Pechar documento</string>
+    <string name="chip_signed">Asinado</string>
+    <string name="cert_details_fmt">%1$s · válido ata %2$s</string>
+    <string name="cert_hint">Escolle un certificado instalado neste dispositivo</string>
+    <string name="select">Escoller</string>
+    <string name="change">Cambiar</string>
+    <string name="timestamp_title">Selo de tempo de confianza</string>
+    <string name="timestamp_body">Engade unha proba independente da hora de sinatura (precisa internet)</string>
+    <string name="sign_document">Asinar documento</string>
+    <string name="signed_title">Documento asinado</string>
+    <string name="signed_by_fmt">Asinado por %1$s</string>
 </resources>

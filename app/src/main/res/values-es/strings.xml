@@ -33,4 +33,23 @@
     <string name="open_another">Abrir otro PDF</string>
     <string name="status_open_failed">No se pudo abrir el PDF: %1$s</string>
     <string name="share_title">Compartir PDF firmado</string>
+    <string name="welcome_title">Firma PDF con tu certificado</string>
+    <string name="welcome_subtitle">Firmas digitales con validez legal, hechas desde tu móvil. Tus claves nunca salen del dispositivo.</string>
+    <string name="feature_keys_title">Tus certificados, a salvo</string>
+    <string name="feature_keys_body">Usa los certificados instalados en este dispositivo a través del almacén seguro de Android.</string>
+    <string name="feature_valid_title">Válidas en todas partes</string>
+    <string name="feature_valid_body">Firmas PAdES estándar, verificables en Adobe Acrobat y en los validadores de la UE.</string>
+    <string name="feature_share_title">Guarda o comparte</string>
+    <string name="feature_share_body">Sobrescribe el original, guarda una copia firmada o envíala al momento.</string>
+    <string name="close_document">Cerrar documento</string>
+    <string name="chip_signed">Firmado</string>
+    <string name="cert_details_fmt">%1$s · válido hasta %2$s</string>
+    <string name="cert_hint">Elige un certificado instalado en este dispositivo</string>
+    <string name="select">Elegir</string>
+    <string name="change">Cambiar</string>
+    <string name="timestamp_title">Sello de tiempo de confianza</string>
+    <string name="timestamp_body">Añade una prueba independiente de la hora de firma (requiere internet)</string>
+    <string name="sign_document">Firmar documento</string>
+    <string name="signed_title">Documento firmado</string>
+    <string name="signed_by_fmt">Firmado por %1$s</string>
 </resources>

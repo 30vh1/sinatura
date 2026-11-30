@@ -35,4 +35,23 @@
     <string name="open_another">Open another PDF</string>
     <string name="status_open_failed">Could not open the PDF: %1$s</string>
     <string name="share_title">Share signed PDF</string>
+    <string name="welcome_title">Sign PDFs with your certificate</string>
+    <string name="welcome_subtitle">Legally valid digital signatures, made on your phone. Your keys never leave the device.</string>
+    <string name="feature_keys_title">Your certificates, kept safe</string>
+    <string name="feature_keys_body">Uses the certificates installed on this device through Android\'s secure keystore.</string>
+    <string name="feature_valid_title">Valid everywhere</string>
+    <string name="feature_valid_body">Standard PAdES signatures, verifiable in Adobe Acrobat and EU validators.</string>
+    <string name="feature_share_title">Save or share</string>
+    <string name="feature_share_body">Overwrite the original, save a signed copy, or send it straight away.</string>
+    <string name="close_document">Close document</string>
+    <string name="chip_signed">Signed</string>
+    <string name="cert_details_fmt">%1$s · valid until %2$s</string>
+    <string name="cert_hint">Pick a certificate installed on this device</string>
+    <string name="select">Select</string>
+    <string name="change">Change</string>
+    <string name="timestamp_title">Trusted timestamp</string>
+    <string name="timestamp_body">Adds independent proof of the signing time (needs internet)</string>
+    <string name="sign_document">Sign document</string>
+    <string name="signed_title">Document signed</string>
+    <string name="signed_by_fmt">Signed by %1$s</string>
 </resources>
