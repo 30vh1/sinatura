@@ -12,6 +12,18 @@ import app.pdfsigner.ui.PdfSignerTheme
 import app.pdfsigner.ui.SignerActions
 import app.pdfsigner.ui.SignerScreen
 import app.pdfsigner.ui.SignerUiState
+import app.pdfsigner.ui.ChainItem
+import app.pdfsigner.ui.RevocationItem
+import app.pdfsigner.ui.SignatureItem
+import app.pdfsigner.ui.TimestampItem
+import app.pdfsigner.ui.VerificationUiState
+import app.pdfsigner.core.verify.ChainStatus
+import app.pdfsigner.core.verify.Integrity
+import app.pdfsigner.core.verify.LaterChanges
+import app.pdfsigner.core.verify.RevocationStatus
+import app.pdfsigner.core.verify.SignatureKind
+import app.pdfsigner.core.verify.TrustSource
+import app.pdfsigner.core.verify.VerificationStatus
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -63,6 +75,48 @@ class ScreenshotTest {
     @Test fun signed() = shoot("4-signed", workspace(signed = true, notice = Notice("Saved Contrato-asinado.pdf.", app.pdfsigner.ui.NoticeKind.Success)))
     @Test fun workspaceDark() = shoot("5-workspace-dark", workspace(accent = 0x059669), dark = true)
     @Test fun welcomeDark() = shoot("6-welcome-dark", SignerUiState(), dark = true)
+
+    // ---------------------------------------------------------------- signature verification
+
+    private fun item(
+        name: String, status: VerificationStatus, chain: ChainStatus = ChainStatus.TRUSTED, later: LaterChanges = LaterChanges.NONE,
+        ts: TimestampItem? = TimestampItem("DigiCert SHA256 RSA4096 Timestamp Responder 2025 1", "30 Nov 2026, 17:31", valid = true, trusted = true),
+        revocation: RevocationItem = RevocationItem(RevocationStatus.GOOD, "OCSP", "30 Nov 2026, 17:32", false, ltv = true),
+        integrity: Integrity = Integrity.INTACT, kind: SignatureKind = SignatureKind.SIGNATURE, page: Int? = 0, rootTrust: TrustSource? = TrustSource.SYSTEM,
+    ) = SignatureItem(
+        name = name, kind = kind, status = status, certification = false, signedAt = "30 Nov 2026, 17:31", timeProven = ts?.valid == true,
+        reason = "Aprobado", location = "A Coruña", page = page, integrity = integrity, laterChanges = later, chainStatus = chain,
+        issuer = "AC FNMT Usuarios", rootTrust = rootTrust, expired = false, notYetValid = false, timestamp = ts, revocation = revocation,
+        chain = listOf(
+            ChainItem(name, "AC FNMT Usuarios", "12 Jan 2025", "12 Jan 2029", null),
+            ChainItem("AC FNMT Usuarios", "AC RAIZ FNMT-RCM", "28 Oct 2015", "28 Oct 2030", null),
+            ChainItem("AC RAIZ FNMT-RCM", "AC RAIZ FNMT-RCM", "29 Oct 2008", "1 Jan 2030", rootTrust),
+        ),
+    )
+
+    private val validState = VerificationUiState(items = listOf(
+        item("Marta Pereira Souto", VerificationStatus.VALID, later = LaterChanges.SIGNATURES_ONLY),
+        item("Usuario de Proba", VerificationStatus.VALID),
+    ))
+
+    private fun verify(name: String, v: VerificationUiState, dark: Boolean = false) =
+        shoot(name, workspace().copy(verification = v, showVerification = true), dark)
+
+    @Test fun verifyValid() = verify("8-verify-valid", validState)
+    @Test fun verifyUnknown() = verify("9-verify-unknown", VerificationUiState(items = listOf(
+        item("Usuario de Proba", VerificationStatus.UNKNOWN, chain = ChainStatus.UNTRUSTED_ROOT, ts = null,
+            revocation = RevocationItem(RevocationStatus.NOT_CHECKED, null, null, false, false), rootTrust = null),
+    )))
+    @Test fun verifyInvalid() = verify("10-verify-invalid", VerificationUiState(items = listOf(
+        item("Marta Pereira Souto", VerificationStatus.INVALID, later = LaterChanges.CONTENT),
+        item("Usuario de Proba", VerificationStatus.INVALID, integrity = Integrity.ALTERED,
+            revocation = RevocationItem(RevocationStatus.NOT_CHECKED, null, null, false, false)),
+    )), dark = true)
+    @Test fun verifyNone() = verify("11-verify-none", VerificationUiState())
+    @Test fun workspaceWithSignatures() = shoot("12-workspace-signatures", workspace().copy(verification = validState))
+
+    @Config(qualifiers = "gl-w400dp-h890dp-xxhdpi")
+    @Test fun verifyGalician() = verify("13-verify-gl", validState)
 
     @Config(qualifiers = "gl-w400dp-h890dp-xxhdpi")
     @Test fun welcomeGalician() = shoot("7-welcome-gl", SignerUiState())

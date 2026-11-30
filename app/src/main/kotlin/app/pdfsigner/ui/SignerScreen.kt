@@ -102,6 +102,10 @@ data class SignerUiState(
     val stampLabel: String = "",
     val stampDate: String = "",
     val appVersion: String = "",
+    /** Result of checking the signatures already in the document on screen. */
+    val verification: VerificationUiState = VerificationUiState(),
+    /** The signature details screen is open. */
+    val showVerification: Boolean = false,
 )
 
 interface SignerActions {
@@ -119,12 +123,20 @@ interface SignerActions {
     fun share() {}
     fun signAgain() {}
     fun pageWidthChanged(px: Int) {}
+    fun showSignatures() {}
+    fun hideSignatures() {}
+    /** Welcome screen: pick a PDF and go straight to its signature check. */
+    fun checkPdfSignatures() {}
 }
 
 @Composable
 fun SignerScreen(state: SignerUiState, actions: SignerActions) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        if (state.docName == null) WelcomeScreen(state, actions) else Workspace(state, actions)
+        when {
+            state.docName == null -> WelcomeScreen(state, actions)
+            state.showVerification -> VerificationScreen(state.docName, state.verification, actions::hideSignatures)
+            else -> Workspace(state, actions)
+        }
     }
 }
 
@@ -156,6 +168,10 @@ private fun WelcomeScreen(state: SignerUiState, actions: SignerActions) {
         TextButton(onClick = actions::importCertificate, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Rounded.Lock, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.import_certificate))
+        }
+        TextButton(onClick = actions::checkPdfSignatures, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+            Icon(AppIcons.Shield, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.check_signatures))
         }
         var showAbout by remember { mutableStateOf(false) }
         TextButton(onClick = { showAbout = true }, modifier = Modifier.fillMaxWidth()) {
@@ -235,6 +251,7 @@ private fun Workspace(state: SignerUiState, actions: SignerActions) {
                 Text(state.docName.orEmpty(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.page_fmt, state.pageIndex + 1, state.pageCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (!state.signed) SignatureStatusChip(state.verification, actions::showSignatures)
             if (state.signed) StatusChip(stringResource(R.string.chip_signed), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
         }
 
@@ -298,6 +315,8 @@ private fun PagePill(state: SignerUiState, actions: SignerActions) {
 
 @Composable
 private fun SignPanel(state: SignerUiState, actions: SignerActions) {
+    SignaturesRow(state.verification, actions::showSignatures)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     // Certificate
     SectionRow(
         icon = Icons.Rounded.Lock,
@@ -347,6 +366,7 @@ private fun SignedPanel(state: SignerUiState, actions: SignerActions) {
         if (state.canOverwrite) ActionTile(Icons.Rounded.Refresh, stringResource(R.string.overwrite), actions::overwrite)
         ActionTile(Icons.Rounded.Share, stringResource(R.string.share), actions::share)
     }
+    SignaturesRow(state.verification, actions::showSignatures)
     TextButton(onClick = actions::signAgain, modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.Rounded.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
         Text(stringResource(R.string.sign_again))
