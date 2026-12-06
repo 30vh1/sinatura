@@ -1,6 +1,7 @@
 package app.pdfsigner
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -59,6 +60,9 @@ class MainActivity : ComponentActivity() {
 }
 
 /** Free public RFC 3161 service; only the SHA-256 hash of the signature is sent. */
+/** Caps zoomed page renders (3x a 1080px view would be ~3240px wide, ~40 MB for A4). */
+private const val MAX_RENDER_WIDTH = 3000
+
 private const val DEFAULT_TSA = "http://timestamp.digicert.com"
 
 /** A PDF loaded in memory plus what the viewer needs. */
@@ -127,11 +131,18 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
     }
 
     var viewWidthPx by remember { mutableIntStateOf(0) }
+    // Zoomed in, the page is rendered at 2x or 3x the view width so text stays sharp.
+    var renderScale by remember { mutableIntStateOf(1) }
     var pageBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(renderer, pageIndex, viewWidthPx) {
+    LaunchedEffect(renderer, pageIndex, viewWidthPx, renderScale) {
         val r = renderer
         pageBitmap = if (r != null && viewWidthPx > 0 && pageIndex < r.pageCount) {
-            withContext(Dispatchers.IO) { runCatching { r.render(pageIndex, viewWidthPx) }.getOrNull() }
+            val width = (viewWidthPx * renderScale).coerceAtMost(MAX_RENDER_WIDTH)
+            withContext(Dispatchers.IO) {
+                runCatching { r.render(pageIndex, width) }
+                    .recoverCatching { if (width > viewWidthPx) r.render(pageIndex, viewWidthPx) else throw it }
+                    .getOrNull()
+            }
         } else null
     }
 
@@ -172,6 +183,14 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
 
     fun signedFileName(): String =
         (doc?.name ?: "document.pdf").removeSuffix(".pdf") + activity.getString(R.string.signed_file_suffix) + ".pdf"
+
+    /** Writes the signed PDF to the cache and returns a content URI other apps can be granted. */
+    suspend fun signedCacheUri(bytes: ByteArray): Uri {
+        val file = withContext(Dispatchers.IO) {
+            File(activity.cacheDir, "shared").apply { mkdirs() }.resolve(signedFileName()).apply { writeBytes(bytes) }
+        }
+        return FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
+    }
 
     val openPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { open(it) } }
     val openPdfToVerify = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { open(it, verifyAfterOpen = true) } }
@@ -216,10 +235,7 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
             val bytes = signed ?: return
             scope.launch {
                 runCatching {
-                    val file = withContext(Dispatchers.IO) {
-                        File(activity.cacheDir, "shared").apply { mkdirs() }.resolve(signedFileName()).apply { writeBytes(bytes) }
-                    }
-                    val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
+                    val uri = signedCacheUri(bytes)
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "application/pdf"
                         putExtra(Intent.EXTRA_STREAM, uri)
@@ -227,6 +243,30 @@ private fun SignerController(activity: ComponentActivity, initialPdf: Uri?) {
                     }
                     activity.startActivity(Intent.createChooser(send, activity.getString(R.string.share_title)))
                 }.onFailure { error(activity.getString(R.string.status_save_failed, it.message)) }
+            }
+        }
+
+        override fun openSigned() {
+            val bytes = signed ?: return
+            scope.launch {
+                runCatching {
+                    val view = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(signedCacheUri(bytes), "application/pdf")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    activity.startActivity(view)
+                }.onFailure {
+                    if (it is ActivityNotFoundException) error(activity.getString(R.string.status_no_pdf_viewer))
+                    else error(activity.getString(R.string.status_open_failed, it.message))
+                }
+            }
+        }
+
+        override fun pageZoomChanged(scale: Float) {
+            renderScale = when {
+                scale >= 2.5f -> 3
+                scale > 1.2f -> 2
+                else -> 1
             }
         }
 

@@ -25,7 +25,7 @@
     <string name="page_fmt">Páxina %1$d de %2$d</string>
     <string name="previous_page">Páxina anterior</string>
     <string name="next_page">Páxina seguinte</string>
-    <string name="place_hint">Arrastra o recadro para movelo, arrastra o círculo para cambiar o seu tamaño ou toca a páxina para colocalo.</string>
+    <string name="place_hint">Arrastra o recadro para movelo, arrastra o círculo para cambiar o seu tamaño ou toca a páxina para colocalo. Belisca para facer zoom.</string>
     <string name="share">Compartir</string>
     <string name="sign_again">Engadir outra sinatura</string>
     <string name="your_name">O teu nome</string>
@@ -127,4 +127,7 @@
     </plurals>
     <string name="sign_this_document">Asinar este documento</string>
     <string name="check_another_pdf">Comprobar outro PDF</string>
+    <string name="open_signed">Abrir PDF asinado</string>
+    <string name="status_no_pdf_viewer">Non hai ningunha app neste dispositivo que poida abrir PDF. Usa Compartir ou Gardar como.</string>
+    <string name="reset_zoom">Ver a páxina enteira</string>
 </resources>

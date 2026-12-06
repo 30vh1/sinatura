@@ -28,7 +28,7 @@
     <string name="page_fmt">Page %1$d of %2$d</string>
     <string name="previous_page">Previous page</string>
     <string name="next_page">Next page</string>
-    <string name="place_hint">Drag the box to move it, drag the round handle to resize it, or tap the page to place it.</string>
+    <string name="place_hint">Drag the box to move it, drag the round handle to resize it, or tap the page to place it. Pinch to zoom.</string>
     <string name="share">Share</string>
     <string name="sign_again">Add another signature</string>
     <string name="your_name">Your name</string>
@@ -130,4 +130,7 @@
     </plurals>
     <string name="sign_this_document">Sign this document</string>
     <string name="check_another_pdf">Check another PDF</string>
+    <string name="open_signed">Open signed PDF</string>
+    <string name="status_no_pdf_viewer">No app on this device can open PDFs. Use Share or Save as instead.</string>
+    <string name="reset_zoom">Show whole page</string>
 </resources>

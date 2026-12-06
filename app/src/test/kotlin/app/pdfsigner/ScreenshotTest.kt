@@ -119,6 +119,9 @@ class ScreenshotTest {
     @Config(qualifiers = "gl-w400dp-h890dp-xxhdpi")
     @Test fun verifyGalician() = verify("13-verify-gl", validState)
 
+    @Config(qualifiers = "es-w360dp-h800dp-xxhdpi")
+    @Test fun signedSpanishNarrow() = shoot("15-signed-es-narrow", workspace(signed = true))
+
     @Config(qualifiers = "gl-w400dp-h890dp-xxhdpi")
     @Test fun welcomeGalician() = shoot("7-welcome-gl", SignerUiState())
 }

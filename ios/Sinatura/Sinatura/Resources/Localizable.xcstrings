@@ -1542,6 +1542,29 @@
         }
       }
     },
+    "open_signed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open signed PDF"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir PDF firmado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir PDF asinado"
+          }
+        }
+      }
+    },
     "overwrite": {
       "extractionState": "manual",
       "localizations": {
@@ -1663,19 +1686,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drag the box to move it, drag the round handle to resize it, or tap the page to place it."
+            "value": "Drag the box to move it, drag the round handle to resize it, or tap the page to place it. Pinch to zoom."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrastra el recuadro para moverlo, arrastra el círculo para cambiar su tamaño o toca la página para colocarlo."
+            "value": "Arrastra el recuadro para moverlo, arrastra el círculo para cambiar su tamaño o toca la página para colocarlo. Pellizca para hacer zoom."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrastra o recadro para movelo, arrastra o círculo para cambiar o seu tamaño ou toca a páxina para colocalo."
+            "value": "Arrastra o recadro para movelo, arrastra o círculo para cambiar o seu tamaño ou toca a páxina para colocalo. Belisca para facer zoom."
           }
         }
       }
@@ -1745,6 +1768,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Motivo: %1$@"
+          }
+        }
+      }
+    },
+    "reset_zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show whole page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver la página entera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver a páxina enteira"
           }
         }
       }

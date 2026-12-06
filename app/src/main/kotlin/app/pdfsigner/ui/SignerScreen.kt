@@ -53,7 +53,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -73,6 +77,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.pdfsigner.AccentColors
 import app.pdfsigner.BoxPlacement
+import app.pdfsigner.PageZoom
 import app.pdfsigner.PlacementView
 import app.pdfsigner.R
 import app.pdfsigner.StampPreview
@@ -125,6 +130,10 @@ interface SignerActions {
     fun saveAs() {}
     fun overwrite() {}
     fun share() {}
+    /** Opens the signed PDF in the device's PDF viewer. */
+    fun openSigned() {}
+    /** The page view's zoom settled at [scale]; lets the page be re-rendered sharper. */
+    fun pageZoomChanged(scale: Float) {}
     fun signAgain() {}
     fun pageWidthChanged(px: Int) {}
     fun showSignatures() {}
@@ -267,6 +276,10 @@ private fun Workspace(state: SignerUiState, actions: SignerActions) {
         }
 
         // Page
+        val zoom = remember(state.docName, state.pageIndex) { PageZoom() }
+        LaunchedEffect(zoom) {
+            snapshotFlow { zoom.scale }.collectLatest { delay(250); actions.pageZoomChanged(it) }
+        }
         Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
             state.placement?.let { p ->
                 PlacementView(
@@ -276,6 +289,8 @@ private fun Workspace(state: SignerUiState, actions: SignerActions) {
                     showBox = !state.signed,
                     accent = AccentColors.toColor(state.accent),
                     modifier = Modifier.onSizeChanged { actions.pageWidthChanged(it.width) },
+                    zoom = zoom,
+                    resetZoomLabel = stringResource(R.string.reset_zoom),
                 ) { m ->
                     StampPreview(state.stampLabel, state.cert?.name ?: stringResource(R.string.your_name), state.stampDate,
                         AccentColors.toColor(state.accent), MaterialTheme.typography.bodyMedium.fontFamily ?: FontFamily.Default, m)
@@ -376,6 +391,13 @@ private fun SignedPanel(state: SignerUiState, actions: SignerActions) {
             Text(stringResource(R.string.signed_title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.signed_by_fmt, state.cert?.name.orEmpty()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+    Button(
+        onClick = actions::openSigned, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+    ) {
+        Icon(AppIcons.OpenExternal, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.open_signed), style = MaterialTheme.typography.titleSmall)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ActionTile(AppIcons.Download, stringResource(R.string.save_as), actions::saveAs)

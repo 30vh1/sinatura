@@ -72,4 +72,24 @@ object AppIcons {
             stroke { moveTo(9f, 12f); lineTo(11f, 14f); lineTo(15f, 10f) }
         }
     }
+
+    val ZoomOut: ImageVector by lazy {
+        icon("ZoomOut") {
+            stroke {
+                moveTo(11f, 4f); arcToRelative(7f, 7f, 0f, true, true, 0f, 14f); arcToRelative(7f, 7f, 0f, true, true, 0f, -14f); close()
+            }
+            stroke { moveTo(16f, 16f); lineTo(20.5f, 20.5f); moveTo(8f, 11f); lineTo(14f, 11f) }
+        }
+    }
+
+    /** A page with an arrow out of it: "open in another app". */
+    val OpenExternal: ImageVector by lazy {
+        icon("OpenExternal") {
+            stroke {
+                moveTo(11f, 5f); lineTo(7f, 5f); arcToRelative(2f, 2f, 0f, false, false, -2f, 2f); lineTo(5f, 17f)
+                arcToRelative(2f, 2f, 0f, false, false, 2f, 2f); lineTo(17f, 19f); arcToRelative(2f, 2f, 0f, false, false, 2f, -2f); lineTo(19f, 13f)
+            }
+            stroke { moveTo(14f, 4f); lineTo(20f, 4f); lineTo(20f, 10f); moveTo(20f, 4f); lineTo(11f, 13f) }
+        }
+    }
 }

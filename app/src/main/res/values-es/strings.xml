@@ -25,7 +25,7 @@
     <string name="page_fmt">Página %1$d de %2$d</string>
     <string name="previous_page">Página anterior</string>
     <string name="next_page">Página siguiente</string>
-    <string name="place_hint">Arrastra el recuadro para moverlo, arrastra el círculo para cambiar su tamaño o toca la página para colocarlo.</string>
+    <string name="place_hint">Arrastra el recuadro para moverlo, arrastra el círculo para cambiar su tamaño o toca la página para colocarlo. Pellizca para hacer zoom.</string>
     <string name="share">Compartir</string>
     <string name="sign_again">Añadir otra firma</string>
     <string name="your_name">Tu nombre</string>
@@ -127,4 +127,7 @@
     </plurals>
     <string name="sign_this_document">Firmar este documento</string>
     <string name="check_another_pdf">Comprobar otro PDF</string>
+    <string name="open_signed">Abrir PDF firmado</string>
+    <string name="status_no_pdf_viewer">No hay ninguna app en este dispositivo que pueda abrir PDF. Usa Compartir o Guardar como.</string>
+    <string name="reset_zoom">Ver la página entera</string>
 </resources>
