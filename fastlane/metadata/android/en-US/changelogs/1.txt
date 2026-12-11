@@ -1,1 +1,1 @@
-First release: sign PDFs with your certificate, place and size the signature, save or share.
+First release: sign PDFs with your digital certificate (PAdES, with optional timestamp and long-term validation), place and resize the signature with zoom, check the signatures in any PDF, then save, overwrite or share.

@@ -10,12 +10,15 @@ QUÉ PUEDES HACER
 • Sobrescribir el original, guardar una copia firmada con otro nombre o compartirla al momento.
 • Añadir varias firmas al mismo documento; las firmas anteriores siguen siendo válidas.
 • Abrir PDF directamente desde tu correo, el gestor de archivos o cualquier otra aplicación.
+• Hacer zoom con dos dedos mientras colocas la firma y abrir el PDF firmado en tu visor justo después de firmar.
+• Comprobar las firmas de cualquier PDF: quién firmó, cuándo y si el documento se modificó después.
+• Validación a largo plazo (PAdES B-LT / B-LTA): incluye el estado del certificado para que la firma se pueda comprobar dentro de muchos años.
 
 PRIVACIDAD DESDE EL DISEÑO
 • Tus documentos y tus claves nunca salen de tu dispositivo.
 • Las claves privadas permanecen en el almacén seguro de Android; Sinatura nunca ve la contraseña de tu certificado.
 • Sin cuenta, sin anuncios, sin rastreo, sin recogida de datos.
-• El sello de tiempo opcional solo envía una huella criptográfica (hash) de la firma, nunca el documento.
+• El sello de tiempo opcional solo envía una huella criptográfica (hash), nunca el documento. La comprobación de firmas funciona sin conexión.
 
 GRATUITA Y ABIERTA
 Sinatura es gratuita, sin anuncios ni compras dentro de la aplicación. Está hecha con software de código abierto (PdfBox-Android, Bouncy Castle).

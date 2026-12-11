@@ -1,1 +1,1 @@
-Primera versión: firma PDF con tu certificado, coloca y ajusta la firma, guarda o comparte.
+Primera versión: firma PDF con tu certificado digital (PAdES, con sello de tiempo y validación a largo plazo opcionales), coloca y ajusta la firma con zoom, comprueba las firmas de cualquier PDF y guarda, sobrescribe o comparte.

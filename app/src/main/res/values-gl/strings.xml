@@ -54,7 +54,7 @@
     <string name="about">Acerca de Sinatura</string>
     <string name="ok">Aceptar</string>
     <string name="about_body">Sinatura asina documentos PDF cos certificados instalados no teu dispositivo, usando o estándar PAdES, para que as sinaturas se poidan verificar en Adobe Acrobat e nos validadores da UE. É gratuíta e non ten anuncios.</string>
-    <string name="about_privacy">Privacidade: os teus documentos e claves nunca saen do teu dispositivo. A aplicación non recolle ningún dato. Se activas o selo de tempo de confianza, só se envía un resumo criptográfico (hash) da sinatura ao servizo de selado de tempo de DigiCert.</string>
+    <string name="about_privacy">Privacidade: os teus documentos e claves nunca saen do teu dispositivo. A aplicación non recolle ningún dato. Se activas o selo de tempo de confianza, só se envía un resumo criptográfico (hash) da sinatura ao servizo de selado de tempo de DigiCert. Coa validación a longo prazo activada, tamén descarga o estado dos certificados (OCSP/CRL) das autoridades de certificación.</string>
     <string name="about_licenses">Software de código aberto</string>
     <string name="read_only_hint">Este PDF vén doutra app e non se pode sobrescribir. Garda unha copia ou compárteo.</string>
     <string name="ltv_title">Validación a longo prazo</string>
