@@ -28,7 +28,9 @@ public struct PDFSigner {
         let cert = try X509Certificate(der: certDER)
         guard cert.isRSA || cert.isEC else { throw SigningError.unsupportedKey }
 
-        let file = try PDFFile(pdf)
+        // A damaged file would make Acrobat reject every signature appended to it (see PDFStructure).
+        let input = PDFStructure.prepareForSigning(pdf)
+        let file = try PDFFile(input.pdf, rebuildXref: input.rebuild)
         let pages = file.pages
         guard pages.indices.contains(request.pageIndex) else { throw PDFError.pageOutOfRange(request.pageIndex, pages.count) }
         try Self.checkCertificationAllowsSigning(file)

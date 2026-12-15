@@ -29,6 +29,8 @@ class IosInteropTest {
             "ios-rotated.pdf" to listOf(SignatureLevel.PAdES_BASELINE_B),
             "ios-two-signatures.pdf" to listOf(SignatureLevel.PAdES_BASELINE_B, SignatureLevel.PAdES_BASELINE_B),
             "ios-rsa-lta.pdf" to listOf(SignatureLevel.PAdES_BASELINE_LTA),
+            "ios-damaged-lta.pdf" to listOf(SignatureLevel.PAdES_BASELINE_LTA),
+            "ios-damaged-xrefstream.pdf" to listOf(SignatureLevel.PAdES_BASELINE_B),
         )
         for ((name, levels) in expected) {
             val verifier = CommonCertificateVerifier().apply {

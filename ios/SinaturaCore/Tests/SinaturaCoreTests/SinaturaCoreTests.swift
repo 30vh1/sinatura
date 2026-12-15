@@ -210,4 +210,48 @@ final class SigningTests: XCTestCase {
             XCTFail("expected an error")
         } catch { XCTAssertEqual(error as? PDFError, .pageOutOfRange(7, 2)) }
     }
+
+    // Web exports such as dompdf can come with whitespace before "%PDF-" and the end of the file cut
+    // off. Acrobat repairs such files its own way and then rejected every signature appended to them.
+    static let junk = Data("\r\n    \n    \n\n\n\n\n\n".utf8)
+
+    func testSoundFilesAreLeftAlone() {
+        for name in ["classic.pdf", "xrefstream.pdf", "rotated.pdf"] {
+            let d = TestPKI.fixture(name)
+            XCTAssertTrue(PDFStructure.isSound([UInt8](d)), name)
+            XCTAssertFalse(PDFStructure.prepareForSigning(d).rebuild, name)
+        }
+    }
+
+    func testWhitespaceBeforeHeaderAndTruncatedEnd() async throws {
+        let src = TestPKI.fixture("classic.pdf")
+        let damaged = Self.junk + src.prefix(src.count - Self.junk.count) // the shape of the file that failed
+        XCTAssertFalse(PDFStructure.isSound([UInt8](damaged)))
+        let out = try await PDFSigner().sign(pdf: damaged, request: request(), signer: OpenSSLSigner(keyName: "signer-rsa"),
+                                             timestampSource: OpenSSLTimestampSource(),
+                                             revocationSource: FixedRevocationSource())
+        save(out, "ios-damaged-lta.pdf")
+        XCTAssertTrue(PDFStructure.isSound([UInt8](out)), "signed file must be structurally sound")
+        let r = try verify(out)
+        XCTAssertEqual(r.signatures.count, 2)
+        XCTAssertEqual(r.signatures[0].integrity, .intact)
+        XCTAssertEqual(r.signatures[0].signatureValid, true)
+        XCTAssertTrue(r.signatures[1].coversWholeDocument)
+        XCTAssertEqual(try PDFFile(out).pages.count, 2)
+    }
+
+    func testDamagedXrefStreamFileIsRepaired() async throws {
+        let damaged = Self.junk + TestPKI.fixture("xrefstream.pdf")
+        let out = try await PDFSigner().sign(pdf: damaged, request: request(), signer: OpenSSLSigner(keyName: "signer-ec"))
+        save(out, "ios-damaged-xrefstream.pdf")
+        XCTAssertTrue(PDFStructure.isSound([UInt8](out)))
+        XCTAssertEqual(try verify(out).signatures.first?.integrity, .intact)
+    }
+
+    func testSignedFilesAreNeverRewritten() async throws {
+        let signed = try await PDFSigner().sign(pdf: TestPKI.fixture("classic.pdf"), request: request(), signer: OpenSSLSigner(keyName: "signer-rsa"))
+        let damaged = Self.junk + signed
+        XCTAssertEqual(PDFStructure.prepareForSigning(damaged).pdf, damaged)
+        XCTAssertFalse(PDFStructure.prepareForSigning(damaged).rebuild)
+    }
 }

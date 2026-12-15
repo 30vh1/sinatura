@@ -170,6 +170,76 @@ class PdfSignerTest {
             signer.sign(samplePdf(pages = 1), SignatureRequest(3, box), pki.signer())
         }
     }
+
+    // Web exports such as dompdf can come with whitespace before "%PDF-" and the end of the file cut
+    // off (no startxref/%%EOF). PdfBox opens them, but Acrobat repairs them differently and then
+    // reported every signature we appended as "errors in the formatting or information".
+    private val junk = "\r\n    \n    \n\n\n\n\n\n".toByteArray(Charsets.ISO_8859_1)
+
+    /** A minimal one-page PDF; xref offsets counted from the header (dompdf style) or from byte 0. */
+    private fun minimalPdf(prefix: ByteArray = ByteArray(0), offsetsFromHeader: Boolean = true, truncateBy: Int = 0): ByteArray {
+        val objs = listOf(
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595.28 841.89] >>",
+            "<< /Type /Page /Parent 2 0 R /Resources << >> >>",
+        )
+        val base = if (offsetsFromHeader) 0 else prefix.size
+        val body = StringBuilder("%PDF-1.3\n")
+        val offsets = objs.mapIndexed { i, o -> (base + body.length).also { body.append("${i + 1} 0 obj\n$o\nendobj\n") } }
+        val xref = base + body.length
+        body.append("xref\n0 4\n0000000000 65535 f \n")
+        offsets.forEach { body.append("%010d 00000 n \n".format(it)) }
+        body.append("trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n")
+        val full = prefix + body.toString().toByteArray(Charsets.ISO_8859_1)
+        return full.copyOf(full.size - truncateBy)
+    }
+
+    /** Signs like the app does with timestamp + LTV, and checks the result is structurally sound. */
+    private fun signLtaAndCheck(input: ByteArray, name: String) {
+        Thread.sleep(1100) // CRLs have one-second resolution
+        val out = signer.sign(input, SignatureRequest(0, box), pki.signer(), pki.tsa, revocationSource = pki.revocation)
+        File(outDir, name).writeBytes(out)
+        assertTrue("signed file is sound", PdfStructure.isSound(out))
+        val s = validate(out).diagnosticData.signatures.single()
+        assertEquals(SignatureLevel.PAdES_BASELINE_LTA, s.signatureFormat)
+        assertTrue(s.isSignatureIntact && s.isSignatureValid)
+    }
+
+    @Test fun soundFilesAreSignedAsTheyAre() {
+        val pdf = minimalPdf()
+        assertTrue(PdfStructure.isSound(pdf))
+        assertTrue(PdfStructure.isSound(samplePdf()))
+        assertTrue(PdfStructure.prepareForSigning(pdf) === pdf)
+        val once = signer.sign(pdf, SignatureRequest(0, box), pki.signer())
+        assertTrue(PdfStructure.isSound(once))
+        // The original bytes are kept as the first revision.
+        assertTrue(once.copyOf(pdf.size).contentEquals(pdf))
+    }
+
+    @Test fun whitespaceBeforeHeaderAndTruncatedEnd() {
+        // The shape of the file that failed in Acrobat: 17 bytes before the header, last 17 bytes missing.
+        val damaged = minimalPdf(junk, offsetsFromHeader = true, truncateBy = junk.size)
+        assertTrue(!PdfStructure.isSound(damaged))
+        signLtaAndCheck(damaged, "damaged-dompdf-lta.pdf")
+    }
+
+    @Test fun whitespaceBeforeHeaderWithHeaderRelativeOffsets() =
+        signLtaAndCheck(minimalPdf(junk, offsetsFromHeader = true), "junk-header-relative-lta.pdf")
+
+    @Test fun whitespaceBeforeHeaderWithAbsoluteOffsets() =
+        signLtaAndCheck(minimalPdf(junk, offsetsFromHeader = false), "junk-header-absolute-lta.pdf")
+
+    @Test fun wrongXrefOffsetsAreRepaired() {
+        val pdf = String(minimalPdf(), Charsets.ISO_8859_1).replace("0000000009 00000 n", "0000000011 00000 n").toByteArray(Charsets.ISO_8859_1)
+        assertTrue(!PdfStructure.isSound(pdf))
+        signLtaAndCheck(pdf, "bad-xref-lta.pdf")
+    }
+
+    @Test fun signedFilesAreNeverRewritten() {
+        val signed = signer.sign(samplePdf(), SignatureRequest(0, box), pki.signer())
+        val damaged = junk + signed
+        assertTrue(PdfStructure.prepareForSigning(damaged) === damaged)
+    }
 }
 
 /** Our LTV output, read back by the app's own verifier (offline, trust = test root). */
@@ -189,4 +259,5 @@ class LtvRoundTripTest {
         assertTrue(report.signatures.size == 2) // signature + document timestamp
         assertTrue(report.signatures.all { it.revocation.isLtv })
     }
+
 }

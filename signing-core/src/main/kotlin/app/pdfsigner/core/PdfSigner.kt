@@ -41,7 +41,8 @@ class PdfSigner(private val fonts: SignatureFonts) {
         /** When set, makes the signature long-term verifiable (B-LT, and B-LTA if [timestampSource] is set too). */
         revocationSource: RevocationSource? = null,
     ): ByteArray {
-        val signed = signOnly(pdf, request, identity, timestampSource, signingTime)
+        // A damaged file would make Acrobat reject every signature appended to it, so clean it up first.
+        val signed = signOnly(PdfStructure.prepareForSigning(pdf), request, identity, timestampSource, signingTime)
         if (revocationSource == null) return signed
         val ltv = LtvEnabler(revocationSource)
         val withDss = ltv.addValidationData(signed).pdf
