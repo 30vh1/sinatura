@@ -1,0 +1,1 @@
+As sinaturas en PDF coa estrutura danada (habitual en ficheiros descargados de webs) agora son válidas en Adobe Acrobat: Sinatura repara o ficheiro antes de asinalo.
