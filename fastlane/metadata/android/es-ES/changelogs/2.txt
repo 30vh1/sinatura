@@ -1,0 +1,1 @@
+Las firmas en PDF con la estructura dañada (habitual en ficheros descargados de webs) ahora son válidas en Adobe Acrobat: Sinatura repara el fichero antes de firmarlo.

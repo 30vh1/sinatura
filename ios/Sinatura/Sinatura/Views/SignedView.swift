@@ -1,5 +1,6 @@
 import SwiftUI
 import PDFKit
+import QuickLook
 
 struct SignedView: View {
     @EnvironmentObject var model: AppModel
@@ -7,6 +8,8 @@ struct SignedView: View {
     @State private var exporting = false
     @State private var confirmOverwrite = false
     @State private var shareURL: URL?
+    /// Set to show the signed PDF full screen in Quick Look (which also offers "Open in…").
+    @State private var quickLookURL: URL?
     @State private var preview: PDFKit.PDFDocument?
 
     var body: some View {
@@ -40,6 +43,10 @@ struct SignedView: View {
                             Label(L("share"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(PrimaryButtonStyle())
+                        Button { quickLookURL = url } label: {
+                            Label(L("open_signed"), systemImage: "doc.text.magnifyingglass").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
                     }
                     Button { exporting = true } label: {
                         Label(L("save_as"), systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
@@ -77,6 +84,7 @@ struct SignedView: View {
             shareURL = model.signedTempURL()
             preview = model.signedData.flatMap { PDFKit.PDFDocument(data: $0) }
         }
+        .quickLookPreview($quickLookURL)
         .fileExporter(isPresented: $exporting, document: model.signedData.map { PDFFileDocument(data: $0) }, contentType: .pdf,
                       defaultFilename: model.signedFileName) { result in
             switch result {

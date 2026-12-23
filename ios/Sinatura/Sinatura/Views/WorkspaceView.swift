@@ -11,6 +11,7 @@ struct WorkspaceView: View {
                 VStack(spacing: 16) {
                     if let doc = model.document {
                         PagePlacementView(doc: doc)
+                            .id(model.pageIndex) // a new page starts unzoomed
                         PageSwitcher(doc: doc)
                         Text(L("place_hint"))
                             .font(.footnote).foregroundStyle(.secondary)
@@ -60,26 +61,47 @@ struct WorkspaceView: View {
     }
 }
 
-/// The page with a draggable, resizable signature box on top.
+/// The page with a draggable, resizable signature box on top. Pinch to zoom, drag with one
+/// finger to pan while zoomed, double-tap to zoom in or back out. The box lives in unzoomed page
+/// fractions and the zoom is only a visual transform, so its PDF coordinates don't depend on it.
 struct PagePlacementView: View {
     @EnvironmentObject var model: AppModel
     let doc: OpenedDocument
     @State private var dragStart: CGRect?
+    /// Zoom factor and top-left offset (in view points) of the zoomed page.
+    @State private var zoom: CGFloat = 1
+    @State private var offset: CGSize = .zero
+    @State private var pinchStart: (zoom: CGFloat, offset: CGSize)?
+    @State private var panStart: CGSize?
+    @State private var viewSize: CGSize = .zero
+    /// Page render resolution: follows the zoom once a pinch ends, so text stays sharp.
+    @State private var renderScale: CGFloat = 1
+
+    private static let maxZoom: CGFloat = 5
+    private static let doubleTapZoom: CGFloat = 2.5
+    private var zoomed: Bool { zoom > 1.01 }
 
     var body: some View {
         let g = doc.geometries[model.pageIndex]
         let aspect = g.displayWidth / max(g.displayHeight, 1)
-        PageImage(page: doc.pdf.page(at: model.pageIndex))
+        let z = zoom
+        PageImage(page: doc.pdf.page(at: model.pageIndex), renderScale: renderScale)
             .aspectRatio(aspect, contentMode: .fit)
             .background(.white)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
             .overlay {
                 GeometryReader { geo in
                     let size = geo.size
                     let b = model.box
                     let frame = CGRect(x: b.minX * size.width, y: b.minY * size.height, width: b.width * size.width, height: b.height * size.height)
                     Color.clear.contentShape(Rectangle())
+                        .onTapGesture(count: 2) { p in
+                            // p is in page coordinates; zoom around where it shows on screen.
+                            if zoomed { setZoom(1, offset: .zero) } else {
+                                zoomAround(CGPoint(x: p.x * zoom + offset.width, y: p.y * zoom + offset.height),
+                                           from: (zoom, offset), to: Self.doubleTapZoom)
+                            }
+                            settleRenderScale()
+                        }
                         .onTapGesture { p in
                             // Tap places the box centred on the tap.
                             var nb = model.box
@@ -88,7 +110,7 @@ struct PagePlacementView: View {
                         }
                     StampPreview(width: frame.width, height: frame.height)
                         .frame(width: frame.width, height: frame.height)
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(rgb: model.accent), style: StrokeStyle(lineWidth: 1.5, dash: [5, 3])))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(rgb: model.accent), style: StrokeStyle(lineWidth: 1.5 / z, dash: [5 / z, 3 / z])))
                         .contentShape(Rectangle())
                         .gesture(DragGesture(minimumDistance: 1)
                             .onChanged { v in
@@ -102,12 +124,13 @@ struct PagePlacementView: View {
                             .onEnded { _ in dragStart = nil })
                         .position(x: frame.midX, y: frame.midY)
                         .accessibilityLabel(L("signature_box"))
+                    // The handle keeps its on-screen size at any zoom so it stays easy to grab.
                     Circle()
                         .fill(Color(rgb: model.accent))
-                        .overlay(Circle().stroke(.white, lineWidth: 2))
-                        .frame(width: 22, height: 22)
-                        .shadow(radius: 2)
-                        .frame(width: 44, height: 44) // comfortable touch target
+                        .overlay(Circle().stroke(.white, lineWidth: 2 / z))
+                        .frame(width: 22 / z, height: 22 / z)
+                        .shadow(radius: 2 / z)
+                        .frame(width: 44 / z, height: 44 / z) // comfortable touch target
                         .contentShape(Rectangle())
                         .gesture(DragGesture(minimumDistance: 1)
                             .onChanged { v in
@@ -123,8 +146,71 @@ struct PagePlacementView: View {
                         .accessibilityLabel(L("resize_handle"))
                 }
             }
+            .scaleEffect(zoom, anchor: .topLeading)
+            .offset(offset)
+            .background {
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { viewSize = geo.size }
+                        .onChange(of: geo.size) { _, new in viewSize = new }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .contentShape(Rectangle())
+            .simultaneousGesture(MagnifyGesture()
+                .onChanged { v in
+                    let start = pinchStart ?? (zoom, offset)
+                    pinchStart = start
+                    let anchor = CGPoint(x: v.startAnchor.x * viewSize.width, y: v.startAnchor.y * viewSize.height)
+                    zoomAround(anchor, from: start, to: start.zoom * v.magnification)
+                }
+                .onEnded { _ in pinchStart = nil; settleRenderScale() })
+            // One-finger pan only while zoomed; unzoomed, the drag scrolls the screen as before.
+            // The stamp and handle gestures sit on subviews and take precedence over this one.
+            .gesture(DragGesture(minimumDistance: 8)
+                .onChanged { v in
+                    guard pinchStart == nil else { return }
+                    let start = panStart ?? offset
+                    panStart = start
+                    setZoom(zoom, offset: CGSize(width: start.width + v.translation.width, height: start.height + v.translation.height))
+                }
+                .onEnded { _ in panStart = nil },
+                including: zoomed ? .all : .subviews)
+            .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+            .overlay(alignment: .topTrailing) {
+                if zoomed {
+                    Button { withAnimation(.snappy) { setZoom(1, offset: .zero) }; settleRenderScale() } label: {
+                        Image(systemName: "arrow.down.right.and.arrow.up.left")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(width: 36, height: 36)
+                            .background(.regularMaterial, in: Circle())
+                    }
+                    .padding(8)
+                    .accessibilityLabel(L("reset_zoom"))
+                }
+            }
             .padding(.horizontal, 8)
             .frame(maxHeight: 520)
+    }
+
+    /// Zooms to `target` keeping the page point under `anchor` (view points) where it is.
+    private func zoomAround(_ anchor: CGPoint, from start: (zoom: CGFloat, offset: CGSize), to target: CGFloat) {
+        let newZoom = min(max(target, 1), Self.maxZoom)
+        let px = (anchor.x - start.offset.width) / start.zoom
+        let py = (anchor.y - start.offset.height) / start.zoom
+        setZoom(newZoom, offset: CGSize(width: anchor.x - px * newZoom, height: anchor.y - py * newZoom))
+    }
+
+    /// Applies zoom and offset, keeping the page covering the whole view.
+    private func setZoom(_ newZoom: CGFloat, offset newOffset: CGSize) {
+        zoom = newZoom
+        offset = CGSize(
+            width: min(0, max(viewSize.width * (1 - newZoom), newOffset.width)),
+            height: min(0, max(viewSize.height * (1 - newZoom), newOffset.height)))
+    }
+
+    private func settleRenderScale() {
+        renderScale = zoom >= 2.5 ? 3 : zoom > 1.2 ? 2 : 1
     }
 
     private func clamp(_ r: CGRect) -> CGRect {
@@ -139,6 +225,8 @@ struct PagePlacementView: View {
 /// Renders a PDF page (honouring its rotation) to an image.
 struct PageImage: View {
     let page: PDFPage?
+    /// Extra resolution for a zoomed-in view (1 = the view's own size).
+    var renderScale: CGFloat = 1
     @State private var image: UIImage?
 
     var body: some View {
@@ -147,16 +235,17 @@ struct PageImage: View {
                 Color.white
                 if let image { Image(uiImage: image).resizable().interpolation(.high) }
             }
-            .task(id: TaskKey(page: page.map { ObjectIdentifier($0) }, width: Int(geo.size.width))) {
+            .task(id: TaskKey(page: page.map { ObjectIdentifier($0) }, width: Int(geo.size.width), renderScale: renderScale)) {
                 guard let page, geo.size.width > 0 else { return }
-                let scale = UITraitCollection.current.displayScale
+                // Cap the bitmap at about 3000 px wide so a 3x zoom on an iPad stays within memory.
+                let scale = min(UITraitCollection.current.displayScale * renderScale, 3000 / geo.size.width)
                 let target = CGSize(width: geo.size.width * scale, height: geo.size.height * scale)
                 image = page.thumbnail(of: target, for: .cropBox)
             }
         }
     }
 
-    private struct TaskKey: Hashable { let page: ObjectIdentifier?; let width: Int }
+    private struct TaskKey: Hashable { let page: ObjectIdentifier?; let width: Int; let renderScale: CGFloat }
 }
 
 /// SwiftUI approximation of the stamp drawn into the PDF, for live placement.

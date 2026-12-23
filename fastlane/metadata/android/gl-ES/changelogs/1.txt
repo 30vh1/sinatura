@@ -1,1 +1,1 @@
-Primeira versión: asina PDF co teu certificado, coloca e axusta a sinatura, garda ou comparte.
+Primeira versión: asina PDF co teu certificado dixital (PAdES, con selo de tempo e validación a longo prazo opcionais), coloca e axusta a sinatura con zoom, comproba as sinaturas de calquera PDF e garda, sobrescribe ou comparte.

@@ -20,12 +20,14 @@ public final class PDFFile {
     private var cache: [Int: PDFObject] = [:]
     private var objectStreams: [Int: [Int: PDFObject]] = [:]
 
-    public init(_ data: Data) throws {
+    /// - Parameter rebuildXref: ignore the file's cross-reference table and rebuild it by scanning,
+    ///   for files that are damaged (see `PDFStructure`).
+    public init(_ data: Data, rebuildXref: Bool = false) throws {
         self.data = data
         self.bytes = [UInt8](data)
         guard bytes.count > 8, findForward("%PDF-", from: 0, limit: 1024) != nil else { throw PDFError.notAPDF }
         do {
-            try loadXref()
+            if rebuildXref { try reconstructXref() } else { try loadXref() }
         } catch {
             try reconstructXref()
         }

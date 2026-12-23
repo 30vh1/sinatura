@@ -86,7 +86,7 @@ and the others only lack revocation data (expected without LTV), exactly like th
 ## Before the App Store
 
 - An Apple Developer Program membership (99 €/year) is needed to publish.
-- App Store Connect needs the privacy policy URL (`docs/privacy-policy.html`, same as Play),
+- App Store Connect needs the privacy policy URL (<https://sites.google.com/view/sinatura-privacy-policy/inicio>, same as Play),
   screenshots, and the export compliance answer (the app uses only standard encryption for
   signatures: `ITSAppUsesNonExemptEncryption` is already set to NO).
 - App Review may ask why `NSAllowsArbitraryLoads` is on: timestamp, OCSP and CRL services of

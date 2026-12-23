@@ -4,7 +4,7 @@ import json, re, subprocess, xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RES = ROOT / "app/src/main/res"
+RES = ROOT / "android/src/main/res"
 LANGS = {"en": "values", "es": "values-es", "gl": "values-gl"}
 
 IOS = {

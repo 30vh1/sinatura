@@ -50,7 +50,8 @@ final class IncrementalUpdate {
         if let id = file.trailer["ID"] { trailer["ID"] = id }
         let prev = file.startXref
 
-        if file.usesXrefStream || prev == 0 {
+        let hasCompressed = file.xref.values.contains { if case .compressed = $0 { return true }; return false }
+        if file.usesXrefStream || (prev == 0 && hasCompressed) {
             // A reconstructed file gets a complete table; otherwise only the changed objects.
             let xrefRef = allocate()
             let xrefOffset = out.count
@@ -91,9 +92,19 @@ final class IncrementalUpdate {
             out.append(contentsOf: Array("\nendobj\n".utf8))
             out.append(contentsOf: Array("startxref\n\(xrefOffset)\n%%EOF\n".utf8))
         } else {
+            // A reconstructed file (prev == 0) gets a complete table with no /Prev, so readers never
+            // fall back to its damaged one; otherwise only the changed objects.
             let xrefOffset = out.count
             var s = "xref\n"
-            let nums = offsets.keys.sorted()
+            var all = [Int: (Int, Int)]()
+            for (n, o) in offsets { all[n] = (o, bodies[n]!.0.generation) }
+            if prev == 0 {
+                for (n, e) in file.xref where all[n] == nil {
+                    if case .offset(let o, let g) = e { all[n] = (o, g) }
+                }
+                s += "0 1\n0000000000 65535 f\r\n"
+            }
+            let nums = all.keys.sorted().filter { $0 > 0 }
             var i = 0
             while i < nums.count {
                 var j = i
@@ -101,13 +112,13 @@ final class IncrementalUpdate {
                 s += "\(nums[i]) \(j - i + 1)\n"
                 for k in i...j {
                     let n = nums[k]
-                    s += String(format: "%010d %05d n\r\n", offsets[n]!, bodies[n]!.0.generation)
+                    s += String(format: "%010d %05d n\r\n", all[n]!.0, all[n]!.1)
                 }
                 i = j + 1
             }
             out.append(contentsOf: Array(s.utf8))
             trailer["Size"] = .int(nextNumber)
-            trailer["Prev"] = .int(prev)
+            if prev > 0 { trailer["Prev"] = .int(prev) }
             out.append(contentsOf: Array("trailer\n".utf8))
             out.append(PDFWriter.serialize(.dict(trailer)))
             out.append(contentsOf: Array("\nstartxref\n\(xrefOffset)\n%%EOF\n".utf8))

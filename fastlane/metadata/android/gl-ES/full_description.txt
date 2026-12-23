@@ -10,12 +10,15 @@ QUE PODES FACER
 • Sobrescribir o orixinal, gardar unha copia asinada con outro nome ou compartila ao momento.
 • Engadir varias sinaturas ao mesmo documento; as sinaturas anteriores seguen sendo válidas.
 • Abrir PDF directamente desde o teu correo, o xestor de ficheiros ou calquera outra aplicación.
+• Facer zoom con dous dedos mentres colocas a sinatura e abrir o PDF asinado no teu visor xusto despois de asinar.
+• Comprobar as sinaturas de calquera PDF: quen asinou, cando e se o documento se modificou despois.
+• Validación a longo prazo (PAdES B-LT / B-LTA): inclúe o estado do certificado para que a sinatura se poida comprobar dentro de moitos anos.
 
 PRIVACIDADE DESDE O DESEÑO
 • Os teus documentos e as túas claves nunca saen do teu dispositivo.
 • As claves privadas permanecen no almacén seguro de Android; Sinatura nunca ve o contrasinal do teu certificado.
 • Sen conta, sen anuncios, sen rastrexo, sen recollida de datos.
-• O selo de tempo opcional só envía unha pegada criptográfica (hash) da sinatura, nunca o documento.
+• O selo de tempo opcional só envía unha pegada criptográfica (hash), nunca o documento. A comprobación de sinaturas funciona sen conexión.
 
 GRATUÍTA E ABERTA
 Sinatura é gratuíta, sen anuncios nin compras dentro da aplicación. Está feita con software de código aberto (PdfBox-Android, Bouncy Castle).

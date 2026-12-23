@@ -99,19 +99,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacy: your documents and keys never leave your device. The app collects no data. If you turn on the trusted timestamp, only a cryptographic hash of the signature is sent to the DigiCert timestamp service."
+            "value": "Privacy: your documents and keys never leave your device. The app collects no data. If you turn on the trusted timestamp, only a cryptographic hash of the signature is sent to the DigiCert timestamp service. With long-term validation on, the app also downloads certificate status (OCSP/CRL) from the certificate authorities."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacidad: tus documentos y claves nunca salen de tu dispositivo. La aplicación no recoge ningún dato. Si activas el sello de tiempo de confianza, solo se envía un resumen criptográfico (hash) de la firma al servicio de sellado de tiempo de DigiCert."
+            "value": "Privacidad: tus documentos y claves nunca salen de tu dispositivo. La aplicación no recoge ningún dato. Si activas el sello de tiempo de confianza, solo se envía un resumen criptográfico (hash) de la firma al servicio de sellado de tiempo de DigiCert. Con la validación a largo plazo activada, también descarga el estado de los certificados (OCSP/CRL) de las autoridades de certificación."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacidade: os teus documentos e claves nunca saen do teu dispositivo. A aplicación non recolle ningún dato. Se activas o selo de tempo de confianza, só se envía un resumo criptográfico (hash) da sinatura ao servizo de selado de tempo de DigiCert."
+            "value": "Privacidade: os teus documentos e claves nunca saen do teu dispositivo. A aplicación non recolle ningún dato. Se activas o selo de tempo de confianza, só se envía un resumo criptográfico (hash) da sinatura ao servizo de selado de tempo de DigiCert. Coa validación a longo prazo activada, tamén descarga o estado dos certificados (OCSP/CRL) das autoridades de certificación."
           }
         }
       }
@@ -1542,6 +1542,29 @@
         }
       }
     },
+    "open_signed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open signed PDF"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir PDF firmado"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir PDF asinado"
+          }
+        }
+      }
+    },
     "overwrite": {
       "extractionState": "manual",
       "localizations": {
@@ -1663,19 +1686,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drag the box to move it, drag the round handle to resize it, or tap the page to place it."
+            "value": "Drag the box to move it, drag the round handle to resize it, or tap the page to place it. Pinch to zoom."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrastra el recuadro para moverlo, arrastra el círculo para cambiar su tamaño o toca la página para colocarlo."
+            "value": "Arrastra el recuadro para moverlo, arrastra el círculo para cambiar su tamaño o toca la página para colocarlo. Pellizca para hacer zoom."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrastra o recadro para movelo, arrastra o círculo para cambiar o seu tamaño ou toca a páxina para colocalo."
+            "value": "Arrastra o recadro para movelo, arrastra o círculo para cambiar o seu tamaño ou toca a páxina para colocalo. Belisca para facer zoom."
           }
         }
       }
@@ -1745,6 +1768,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Motivo: %1$@"
+          }
+        }
+      }
+    },
+    "reset_zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show whole page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver la página entera"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver a páxina enteira"
           }
         }
       }

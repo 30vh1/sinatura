@@ -1,0 +1,1 @@
+Signatures on PDFs with a damaged structure (common in files downloaded from websites) are now accepted by Adobe Acrobat: Sinatura repairs the file before signing it.
