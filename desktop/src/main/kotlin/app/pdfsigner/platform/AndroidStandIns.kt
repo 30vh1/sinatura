@@ -1,9 +1,7 @@
 package app.pdfsigner.platform
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -35,20 +33,6 @@ fun painterResource(name: String): Painter {
     return rememberVectorPainter(vector)
 }
 
-/** Escape and the platform's "back" shortcut run the innermost active handler. */
-object BackDispatcher {
-    private val handlers = ArrayDeque<() -> Unit>()
-    fun add(handler: () -> Unit) { handlers.addLast(handler) }
-    fun remove(handler: () -> Unit) { handlers.remove(handler) }
-    fun back(): Boolean { handlers.lastOrNull()?.invoke() ?: return false; return true }
-}
-
+/** Only the phone screens go "back"; the desktop window has no screens to go back from. */
 @Composable
-fun BackHandler(onBack: () -> Unit) {
-    val current = rememberUpdatedState(onBack)
-    DisposableEffect(Unit) {
-        val handler: () -> Unit = { current.value() }
-        BackDispatcher.add(handler)
-        onDispose { BackDispatcher.remove(handler) }
-    }
-}
+fun BackHandler(@Suppress("UNUSED_PARAMETER") onBack: () -> Unit) {}

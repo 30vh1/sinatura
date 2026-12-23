@@ -1,16 +1,11 @@
 <!-- Desktop wording: replaces or adds to the Android app's strings. -->
 <resources>
-    <string name="welcome_subtitle">Legally valid digital signatures, made on your computer. Your keys never leave it.</string>
-    <string name="feature_keys_body">Uses the certificates already installed on this computer, or your .p12 / .pfx file.</string>
-    <string name="feature_share_title">Save it your way</string>
-    <string name="feature_share_body">Overwrite the original or save a signed copy next to it.</string>
-    <string name="place_hint">Drag the box to move it, drag the round handle to resize it, or click the page to place it. %1$s + scroll to zoom.</string>
     <string name="import_certificate">Use a certificate file (.p12 / .pfx)</string>
     <string name="status_import_failed">Could not open the certificate file: %1$s</string>
-    <string name="cert_hint">Pick a certificate installed on this computer</string>
+    <string name="cert_hint">From this computer or a file</string>
     <string name="read_only_hint">This file is read-only and can’t be overwritten. Save a copy instead.</string>
     <string name="status_no_pdf_viewer">The signed PDF could not be opened in another app. Use Save as instead.</string>
-    <string name="drop_hint">or drop a PDF anywhere in this window</string>
+    <string name="drop_hint">Drop a PDF here</string>
     <string name="show_in_folder">Show in folder</string>
     <string name="save_first">Save the signed PDF first.</string>
     <string name="certificates_title">Choose a certificate</string>
@@ -31,6 +26,30 @@
     <string name="replace_file_fmt">%1$s already exists. Do you want to replace it?</string>
     <string name="menu_file">File</string>
     <string name="not_a_pdf">Only PDF files can be opened.</string>
-    <string name="ltv_body">Lets anyone check the signature for years to come</string>
+    <string name="ltv_body">Can be checked for years to come</string>
     <string name="timestamp_unreachable">The timestamp service can’t be reached. Check your internet connection, or turn off “Trusted timestamp” to sign without it.</string>
+    <string name="menu_open">Open…</string>
+    <string name="menu_view">View</string>
+    <string name="menu_signature">Signature</string>
+    <string name="menu_help">Help</string>
+    <string name="quit">Quit</string>
+    <string name="recent_documents">Recent documents</string>
+    <string name="clear_recent">Clear list</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="actual_size">Actual size</string>
+    <string name="fit_page">Fit page</string>
+    <string name="fit_width">Fit width</string>
+    <string name="page_thumbnails">Page thumbnails</string>
+    <string name="heading_certificate">Certificate</string>
+    <string name="not_saved_yet">Not saved yet. Save a copy or overwrite the original.</string>
+    <string name="place_here_hint">Drag the signature into place</string>
+    <string name="move_here">Move here</string>
+    <string name="page">Page</string>
+    <string name="of_pages_fmt">%1$s of %2$s</string>
+    <string name="menu">Menu</string>
+    <string name="valid_until_fmt">Valid until %1$s</string>
+    <string name="timestamp_body">Proves when you signed (online)</string>
+    <string name="stamp_tick">Tick icon</string>
+    <string name="stamp_outline">Coloured outline</string>
 </resources>

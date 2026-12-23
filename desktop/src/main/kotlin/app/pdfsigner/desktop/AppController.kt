@@ -4,7 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import app.pdfsigner.AccentColors
 import app.pdfsigner.BoxPlacement
 import app.pdfsigner.core.HttpRevocationSource
@@ -26,14 +28,6 @@ import app.pdfsigner.ui.SignerActions
 import app.pdfsigner.ui.SignerUiState
 import app.pdfsigner.ui.VerificationUiState
 import app.pdfsigner.ui.toUi
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.bouncycastle.asn1.x500.X500Name
-import org.bouncycastle.asn1.x500.style.BCStyle
-import org.bouncycastle.asn1.x500.style.IETFUtils
 import java.awt.Frame
 import java.io.File
 import java.io.IOException
@@ -47,12 +41,17 @@ import java.security.cert.X509Certificate
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.bouncycastle.asn1.x500.X500Name
+import org.bouncycastle.asn1.x500.style.BCStyle
+import org.bouncycastle.asn1.x500.style.IETFUtils
 
 /** Free public RFC 3161 service; only the SHA-256 hash of the signature is sent. */
 private const val DEFAULT_TSA = "http://timestamp.digicert.com"
-
-/** Caps zoomed page renders (about 48 MB for A4). */
-private const val MAX_RENDER_WIDTH = 3400
 
 private class OpenDoc(val file: File, val bytes: ByteArray, val pages: List<PageGeometry>)
 
@@ -80,8 +79,36 @@ class AppController(
     var savedTo by mutableStateOf<File?>(null)
         private set
 
+    /** Scroll and zoom of the open document. */
+    var view by mutableStateOf<DocumentView?>(null)
+        private set
+    /** The page the signature goes on. Scrolling doesn't change it. */
+    var stampPage by mutableIntStateOf(0)
+        private set
+    var recentDocuments by mutableStateOf(Settings.recentDocuments)
+        private set
+    var showThumbnails by mutableStateOf(Settings.showThumbnails)
+        private set
+    /** A file is being dragged over the window. */
+    var dropping by mutableStateOf(false)
+    /** Until the signature has been moved once, the page explains how. */
+    var showPlaceHint by mutableStateOf(true)
+        private set
+    /** Where each signature in the list shows; null for invisible ones. */
+    var signatureBoxes by mutableStateOf<List<SignatureBox?>>(emptyList())
+        private set
+    /** The signature under the pointer, in the list or on the page. */
+    var pointedSignature by mutableStateOf<Int?>(null)
+    /** The signature being placed was the last thing touched: the arrow keys move it instead of scrolling. */
+    var stampSelected by mutableStateOf(false)
+    /** Whether the signature has the tick icon and the coloured outline, on screen and in the PDF. */
+    var stampTick by mutableStateOf(Settings.stampTick)
+        private set
+    var stampOutline by mutableStateOf(Settings.stampOutline)
+        private set
+    val images = PageImages(scope)
+
     private var doc by mutableStateOf<OpenDoc?>(null)
-    private var pageIndex by mutableIntStateOf(0)
     private var placement by mutableStateOf<BoxPlacement?>(null)
     private var identity by mutableStateOf<SigningIdentity?>(null)
     private var stampAccent by mutableIntStateOf(AccentColors.load())
@@ -92,18 +119,13 @@ class AppController(
     private var notice by mutableStateOf<Notice?>(null)
     private var verification by mutableStateOf(VerificationUiState())
     private var showVerification by mutableStateOf(false)
-    private var verifyOnly by mutableStateOf(false)
-    private var pageBitmap by mutableStateOf<ImageBitmap?>(null)
 
     private val locale get() = Strings.locale
     private val signer = PdfSigner(SignatureFonts({ resource("/fonts/Inter-Regular.ttf") }, { resource("/fonts/Inter-SemiBold.ttf") }))
     private val version = resource("/version.properties").use { java.util.Properties().apply { load(it) }.getProperty("version") }
     private val stampDate = SimpleDateFormat("d MMM yyyy, HH:mm:ss z", locale).format(Date())
 
-    private var renderer: PageRenderer? = null
-    private var viewWidthPx = 0
-    private var renderScale = 1
-    private var renderJob: Job? = null
+    private var stampMoved = false
     private var verifyJob: Job? = null
 
     private val hasUnsavedSignature get() = signed != null && savedTo == null
@@ -111,13 +133,10 @@ class AppController(
     val state: SignerUiState
         get() {
             val d = doc
-            val geometry = d?.pages?.getOrNull(pageIndex)
             return SignerUiState(
                 docName = d?.file?.name,
-                pageIndex = pageIndex,
+                pageIndex = view?.currentPage ?: 0,
                 pageCount = d?.pages?.size ?: 0,
-                pageAspect = geometry?.let { it.displayWidth / it.displayHeight } ?: 0.707f,
-                page = pageBitmap,
                 placement = placement,
                 cert = identity?.let(::certInfo),
                 accent = stampAccent,
@@ -131,7 +150,6 @@ class AppController(
                 stampDate = stampDate,
                 verification = verification,
                 showVerification = showVerification,
-                verifyOnly = verifyOnly,
                 appVersion = version,
             )
         }
@@ -161,19 +179,33 @@ class AppController(
                 val pages = withContext(Dispatchers.Default) { PageGeometry.readAll(bytes) }
                 OpenDoc(file.absoluteFile, bytes, pages)
             }.onSuccess {
-                doc = it; signed = null; savedTo = null; pageIndex = 0; notice = null
-                showVerification = verify; verifyOnly = verify
+                doc = it; signed = null; savedTo = null; notice = null
+                showVerification = verify
+                view = DocumentView(it.pages.map { p -> PageSize(p.displayWidth, p.displayHeight) })
+                stampPage = 0; stampMoved = false; stampSelected = false
                 val first = it.pages.first()
                 placement = BoxPlacement.default(first.displayWidth / first.displayHeight)
                 contentChanged()
+                remember(it.file)
             }.onFailure { error(text("status_open_failed", it.message.orEmpty())) }
             busy = false
         }
     }
 
     override fun closeDocument() = keepingSignature {
-        doc = null; signed = null; savedTo = null; notice = null; showVerification = false; verifyOnly = false
+        if (busy) return@keepingSignature
+        doc = null; view = null; signed = null; savedTo = null; notice = null; showVerification = false
         contentChanged()
+    }
+
+    private fun remember(file: File) {
+        Settings.recentDocuments = listOf(file) + Settings.recentDocuments
+        recentDocuments = Settings.recentDocuments
+    }
+
+    fun clearRecentDocuments() {
+        Settings.recentDocuments = emptyList()
+        recentDocuments = emptyList()
     }
 
     /** Runs [action] at once, or after the user agrees to lose a signed PDF they haven't saved. */
@@ -182,72 +214,62 @@ class AppController(
     }
 
     /** The bytes on screen changed: show them and check their signatures. */
-    private fun contentChanged() {
+    private fun contentChanged(sameDocument: Boolean = signed != null) {
         val bytes = signed ?: doc?.bytes
         verifyJob?.cancel()
-        renderJob?.cancel()
-        val old = renderer
-        renderer = null
-        scope.launch(Dispatchers.IO) { old?.close() }
-        if (bytes == null) { pageBitmap = null; verification = VerificationUiState(); return }
-        if (signed == null) pageBitmap = null
-        renderJob = scope.launch {
-            renderer = withContext(Dispatchers.IO) { runCatching { PageRenderer(bytes) }.getOrNull() }
-            render()
-        }
+        images.load(bytes, keepOld = sameDocument)
+        signatureBoxes = emptyList(); pointedSignature = null
+        if (bytes == null) { verification = VerificationUiState(); return }
         verification = VerificationUiState(checking = true)
         val dates = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
         verifyJob = scope.launch {
-            verification = withContext(Dispatchers.Default) {
-                runCatching { SignatureVerifier(trustAnchors()).verify(bytes).toUi { dates.format(it) } }
-                    .getOrElse { VerificationUiState(unreadable = true) }
+            val (result, boxes) = withContext(Dispatchers.Default) {
+                runCatching {
+                    val report = SignatureVerifier(trustAnchors()).verify(bytes)
+                    val found = runCatching { SignatureBoxes.read(bytes) }.getOrDefault(emptyMap())
+                    report.toUi { dates.format(it) } to report.signatures.map { found[it.fieldName] }
+                }.getOrElse { VerificationUiState(unreadable = true) to emptyList() }
             }
+            verification = result
+            signatureBoxes = boxes
+            if (!stampMoved && signed == null) placement?.let { p -> SignatureBoxes.avoid(p, boxes.filterNotNull().filter { it.page == stampPage }.map { it.area }) }
         }
     }
 
     // ------------------------------------------------------------ page view
 
-    override fun previousPage() = goTo(pageIndex - 1)
+    override fun previousPage() { stampSelected = false; view?.run { smoothly { goTo(currentPage - 1) } } }
 
-    override fun nextPage() = goTo(pageIndex + 1)
+    override fun nextPage() { stampSelected = false; view?.run { smoothly { goTo(currentPage + 1) } } }
 
-    private fun goTo(page: Int) {
-        val d = doc ?: return
-        if (page !in d.pages.indices || signed != null || busy) return
-        pageIndex = page
-        pageBitmap = null
-        requestRender()
+    fun toggleThumbnails() { showThumbnails = !showThumbnails; Settings.showThumbnails = showThumbnails }
+
+    /** The user has put the signature where they want it. */
+    fun stampPlaced() { stampMoved = true; stampSelected = true; showPlaceHint = false }
+
+    /** Moves the selected signature by [dx], [dy] points. False if there is none. */
+    fun nudgeStamp(dx: Float, dy: Float): Boolean {
+        val p = placement ?: return false
+        val page = view?.pages?.getOrNull(stampPage) ?: return false
+        if (!stampSelected || signed != null || busy || showVerification) return false
+        p.moveBy(dx / page.width, dy / page.height)
+        view?.reveal(stampPage, Rect(Offset(p.left, p.top), Size(p.width, p.height)))
+        return true
     }
 
-    override fun pageWidthChanged(px: Int) {
-        if (px == viewWidthPx) return
-        viewWidthPx = px
-        requestRender()
-    }
-
-    override fun pageZoomChanged(scale: Float) {
-        val wanted = when {
-            scale >= 2.5f -> 3
-            scale > 1.2f -> 2
-            else -> 1
+    /** Moves the signature to the same place on another page. */
+    fun placeStamp(page: Int) {
+        val pages = doc?.pages ?: return
+        val old = placement ?: return
+        if (page !in pages.indices || signed != null || busy) return
+        if (page != stampPage) {
+            // Pages can differ in size: keep the box's own size, not its share of the page.
+            val from = pages[stampPage]; val to = pages[page]
+            val w = (old.width * from.displayWidth / to.displayWidth).coerceAtMost(0.9f)
+            val h = (old.height * from.displayHeight / to.displayHeight).coerceAtMost(0.9f)
+            placement = BoxPlacement(old.left.coerceAtMost(1 - w), old.top.coerceAtMost(1 - h), w, h)
+            stampPage = page
         }
-        if (wanted == renderScale) return
-        renderScale = wanted
-        requestRender()
-    }
-
-    private fun requestRender() {
-        if (renderer == null) return // contentChanged is still loading it, and renders when done
-        renderJob?.cancel()
-        renderJob = scope.launch { render() }
-    }
-
-    private suspend fun render() {
-        val r = renderer ?: return
-        val page = pageIndex
-        val width = (viewWidthPx * renderScale).coerceAtMost(maxOf(MAX_RENDER_WIDTH, viewWidthPx))
-        if (width <= 0 || page >= r.pageCount) return
-        pageBitmap = withContext(Dispatchers.IO) { runCatching { r.render(page, width) }.getOrNull() } ?: pageBitmap
     }
 
     // ------------------------------------------------------------ certificates
@@ -300,20 +322,30 @@ class AppController(
     // ------------------------------------------------------------ signing
 
     override fun setAccent(rgb: Int) { stampAccent = rgb; AccentColors.save(rgb) }
+    fun showTick(shown: Boolean) { stampTick = shown; Settings.stampTick = shown }
+    fun showOutline(shown: Boolean) { stampOutline = shown; Settings.stampOutline = shown }
+    /** The accent colour, softened, as 0xRRGGBB; null without an outline. */
+    val outlineColor: Int?
+        get() = if (!stampOutline) null else listOf(16, 8, 0).fold(0) { rgb, shift ->
+            val part = (stampAccent shr shift) and 0xFF
+            rgb or ((part + (255 - part) * 9 / 20) shl shift)
+        }
     override fun setTimestamp(enabled: Boolean) { useTimestamp = enabled }
     override fun setLtv(enabled: Boolean) { useLtv = enabled }
 
     override fun sign() {
         val d = doc ?: return
-        val id = identity ?: return
         val p = placement ?: return
         if (busy || signed != null) return
+        val id = identity ?: return chooseCertificate()
         val request = SignatureRequest(
-            pageIndex = pageIndex,
-            rect = d.pages[pageIndex].toPdfRect(p.left, p.top, p.width, p.height),
+            pageIndex = stampPage,
+            rect = d.pages[stampPage].toPdfRect(p.left, p.top, p.width, p.height),
             stampLabel = text("stamp_label"),
             locale = locale,
             accentColor = stampAccent,
+            showBadge = stampTick,
+            outlineColor = outlineColor,
         )
         val timestamp = if (useTimestamp) HttpTimestampSource(DEFAULT_TSA) else null
         val revocation = if (useTimestamp && useLtv) HttpRevocationSource() else null
@@ -338,8 +370,9 @@ class AppController(
         val d = doc ?: return
         val s = signed ?: return
         // Keep working on the saved copy, so that Overwrite then replaces that one.
-        doc = OpenDoc(savedTo ?: d.file, s, d.pages); signed = null; savedTo = null; notice = null
-        contentChanged()
+        doc = OpenDoc(savedTo ?: d.file, s, d.pages); signed = null; savedTo = null; notice = null; showVerification = false
+        stampMoved = false; stampSelected = false // the last signature is there now
+        contentChanged(sameDocument = true)
     }
 
     // ------------------------------------------------------------ results
@@ -362,7 +395,7 @@ class AppController(
 
     private suspend fun write(target: File, bytes: ByteArray) {
         runCatching { withContext(Dispatchers.IO) { replaceFile(target, bytes) } }
-            .onSuccess { savedTo = target; success(text("status_saved", target.name)) }
+            .onSuccess { savedTo = target; remember(target); success(text("status_saved", target.name)) }
             .onFailure { error(text("status_save_failed", it.message.orEmpty())) }
     }
 
@@ -393,8 +426,7 @@ class AppController(
     // ------------------------------------------------------------ screens and dialogs
 
     override fun showSignatures() { showVerification = true }
-    override fun hideSignatures() { if (verifyOnly) closeDocument() else showVerification = false }
-    override fun signCheckedDocument() { verifyOnly = false; showVerification = false }
+    override fun hideSignatures() { showVerification = false }
     fun showAbout() { dialog = AppDialog.About }
     fun closeDialog() { dialog = null }
 
