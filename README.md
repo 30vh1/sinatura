@@ -35,3 +35,7 @@ Signed sample PDFs are written to `signing-core/build/test-output/`.
    downloads): the app opens straight into signature placement. PDFs received this way are
    usually read-only, so *Overwrite* is hidden and you save a copy or share it instead.
 See PUBLISHING.md for the Google Play release.
+
+## Desktop (macOS, Windows, Linux)
+
+See [desktop/README.md](desktop/README.md). It shares the signing core, screens and translations with the Android app.

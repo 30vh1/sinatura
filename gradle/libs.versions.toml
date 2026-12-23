@@ -12,6 +12,10 @@ dss = "6.5.1"
 slf4j = "2.0.17"
 robolectric = "4.18.1"
 roborazzi = "1.80.0"
+composeDesktop = "1.9.3"
+pdfbox = "3.0.8"
+jbig2 = "3.0.4"
+jpeg2000 = "1.4.0"
 
 [libraries]
 pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfboxAndroid" }
@@ -38,9 +42,15 @@ dss-utils-apache = { module = "eu.europa.ec.joinup.sd-dss:dss-utils-apache-commo
 dss-crl-parser = { module = "eu.europa.ec.joinup.sd-dss:dss-crl-parser-stream", version.ref = "dss" }
 dss-cms-object = { module = "eu.europa.ec.joinup.sd-dss:dss-cms-object", version.ref = "dss" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
+pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
+jbig2-imageio = { module = "org.apache.pdfbox:jbig2-imageio", version.ref = "jbig2" }
+jpeg2000-imageio = { module = "com.github.jai-imageio:jai-imageio-jpeg2000", version.ref = "jpeg2000" }
+coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+compose-desktop = { id = "org.jetbrains.compose", version.ref = "composeDesktop" }

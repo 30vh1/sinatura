@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Sinatura
+Comment=Sign PDFs with your certificate and check their signatures
+Comment[es]=Firma PDF con tu certificado y comprueba sus firmas
+Comment[gl]=Asina PDF co teu certificado e comproba as súas sinaturas
+Exec=Sinatura %f
+Icon=dev.aiazo.sinatura
+Terminal=false
+Categories=Office;
+MimeType=application/pdf;
+StartupWMClass=app-pdfsigner-desktop-MainKt

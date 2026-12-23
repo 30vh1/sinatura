@@ -8,11 +8,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,19 +52,6 @@ private val Dark = darkColorScheme(
     outline = Color(0xFF3A4562), outlineVariant = Color(0xFF283150),
     error = Color(0xFFF87171), errorContainer = Color(0xFF4C1414), onErrorContainer = Color(0xFFFDE2E2),
 )
-
-@Composable
-fun rememberInter(): FontFamily {
-    val assets = LocalContext.current.assets
-    return remember(assets) {
-        FontFamily(
-            Font("fonts/Inter-Regular.ttf", assets, FontWeight.Normal),
-            Font("fonts/Inter-Regular.ttf", assets, FontWeight.Medium),
-            Font("fonts/Inter-SemiBold.ttf", assets, FontWeight.SemiBold),
-            Font("fonts/Inter-SemiBold.ttf", assets, FontWeight.Bold),
-        )
-    }
-}
 
 private fun typography(f: FontFamily): Typography {
     fun s(size: Int, weight: FontWeight, line: Int, tracking: Double = 0.0) =

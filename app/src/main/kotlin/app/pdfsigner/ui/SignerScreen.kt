@@ -201,8 +201,16 @@ private fun WelcomeScreen(state: SignerUiState, actions: SignerActions) {
     }
 }
 
+private const val ANDROID_LICENSES =
+    "PdfBox-Android · Apache License 2.0\n" +
+    "Apache PDFBox · Apache License 2.0\n" +
+    "Bouncy Castle · MIT License\n" +
+    "Inter typeface · SIL Open Font License 1.1\n" +
+    "AndroidX, Jetpack Compose · Apache License 2.0\n" +
+    "Kotlin, kotlinx.coroutines · Apache License 2.0"
+
 @Composable
-private fun AboutDialog(version: String, onDismiss: () -> Unit) {
+internal fun AboutDialog(version: String, licenses: String = ANDROID_LICENSES, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { AppMark(56.dp) },
@@ -213,12 +221,7 @@ private fun AboutDialog(version: String, onDismiss: () -> Unit) {
                 Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.about_licenses), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "PdfBox-Android · Apache License 2.0\n" +
-                        "Apache PDFBox · Apache License 2.0\n" +
-                        "Bouncy Castle · MIT License\n" +
-                        "Inter typeface · SIL Open Font License 1.1\n" +
-                        "AndroidX, Jetpack Compose · Apache License 2.0\n" +
-                        "Kotlin, kotlinx.coroutines · Apache License 2.0",
+                    licenses,
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -240,7 +243,7 @@ fun AppMark(size: Dp) {
 }
 
 @Composable
-private fun Feature(icon: ImageVector, title: String, body: String) {
+internal fun Feature(icon: ImageVector, title: String, body: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
@@ -322,7 +325,7 @@ private fun Workspace(state: SignerUiState, actions: SignerActions) {
 }
 
 @Composable
-private fun PagePill(state: SignerUiState, actions: SignerActions) {
+internal fun PagePill(state: SignerUiState, actions: SignerActions) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
             Modifier.background(MaterialTheme.colorScheme.surface, CircleShape).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
@@ -340,7 +343,7 @@ private fun PagePill(state: SignerUiState, actions: SignerActions) {
 }
 
 @Composable
-private fun SignPanel(state: SignerUiState, actions: SignerActions) {
+internal fun SignPanel(state: SignerUiState, actions: SignerActions) {
     SignaturesRow(state.verification, actions::showSignatures)
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     // Certificate
@@ -412,7 +415,7 @@ private fun SignedPanel(state: SignerUiState, actions: SignerActions) {
 }
 
 @Composable
-private fun RowScope.ActionTile(icon: ImageVector, label: String, onClick: () -> Unit) {
+internal fun RowScope.ActionTile(icon: ImageVector, label: String, onClick: () -> Unit) {
     Column(
         Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
             .clickable(onClick = onClick).padding(vertical = 16.dp),
@@ -425,7 +428,7 @@ private fun RowScope.ActionTile(icon: ImageVector, label: String, onClick: () ->
 }
 
 @Composable
-private fun SectionRow(
+internal fun SectionRow(
     icon: ImageVector, title: String, subtitle: String, highlight: Boolean = false,
     onClick: () -> Unit, trailing: @Composable () -> Unit,
 ) {
@@ -497,7 +500,7 @@ private fun Swatch(color: Color, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun StatusChip(text: String, bg: Color, fg: Color) {
+internal fun StatusChip(text: String, bg: Color, fg: Color) {
     Row(Modifier.background(bg, CircleShape).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Check, null, Modifier.size(14.dp), tint = fg)
         Spacer(Modifier.width(4.dp))
@@ -506,7 +509,7 @@ private fun StatusChip(text: String, bg: Color, fg: Color) {
 }
 
 @Composable
-private fun NoticeCard(notice: Notice) {
+internal fun NoticeCard(notice: Notice) {
     val c = MaterialTheme.colorScheme
     val (bg, fg) = when (notice.kind) {
         NoticeKind.Error -> c.errorContainer to c.onErrorContainer
@@ -521,7 +524,7 @@ private fun NoticeCard(notice: Notice) {
 }
 
 @Composable
-private fun PrimaryButton(text: String, icon: ImageVector, enabled: Boolean = true, busy: Boolean = false, onClick: () -> Unit) {
+internal fun PrimaryButton(text: String, icon: ImageVector, enabled: Boolean = true, busy: Boolean = false, onClick: () -> Unit) {
     Button(
         onClick = onClick, enabled = enabled,
         modifier = Modifier.fillMaxWidth().height(56.dp),

@@ -1,0 +1,36 @@
+<!-- Desktop wording: replaces or adds to the Android app's strings. -->
+<resources>
+    <string name="welcome_subtitle">Legally valid digital signatures, made on your computer. Your keys never leave it.</string>
+    <string name="feature_keys_body">Uses the certificates already installed on this computer, or your .p12 / .pfx file.</string>
+    <string name="feature_share_title">Save it your way</string>
+    <string name="feature_share_body">Overwrite the original or save a signed copy next to it.</string>
+    <string name="place_hint">Drag the box to move it, drag the round handle to resize it, or click the page to place it. %1$s + scroll to zoom.</string>
+    <string name="import_certificate">Use a certificate file (.p12 / .pfx)</string>
+    <string name="status_import_failed">Could not open the certificate file: %1$s</string>
+    <string name="cert_hint">Pick a certificate installed on this computer</string>
+    <string name="read_only_hint">This file is read-only and can’t be overwritten. Save a copy instead.</string>
+    <string name="status_no_pdf_viewer">The signed PDF could not be opened in another app. Use Save as instead.</string>
+    <string name="drop_hint">or drop a PDF anywhere in this window</string>
+    <string name="show_in_folder">Show in folder</string>
+    <string name="save_first">Save the signed PDF first.</string>
+    <string name="certificates_title">Choose a certificate</string>
+    <string name="certificates_loading">Looking for certificates…</string>
+    <string name="certificates_none">No certificates with a private key were found on this computer. You can use a .p12 or .pfx file instead.</string>
+    <string name="source_mac">Keychain</string>
+    <string name="source_windows">Windows</string>
+    <string name="expired">Expired</string>
+    <string name="recent_file">Certificate file. Asks for its password.</string>
+    <string name="password_title">Certificate password</string>
+    <string name="password_body">Enter the password for %1$s. It is not saved.</string>
+    <string name="password_label">Password</string>
+    <string name="password_wrong">That password is not correct.</string>
+    <string name="cancel">Cancel</string>
+    <string name="unsaved_title">The signed PDF hasn’t been saved</string>
+    <string name="unsaved_body">If you continue, the signed copy will be lost.</string>
+    <string name="discard">Discard it</string>
+    <string name="replace_file_fmt">%1$s already exists. Do you want to replace it?</string>
+    <string name="menu_file">File</string>
+    <string name="not_a_pdf">Only PDF files can be opened.</string>
+    <string name="ltv_body">Lets anyone check the signature for years to come</string>
+    <string name="timestamp_unreachable">The timestamp service can’t be reached. Check your internet connection, or turn off “Trusted timestamp” to sign without it.</string>
+</resources>

@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "pdf-signer"
-include(":signing-core", ":app")
+include(":signing-core", ":app", ":desktop")
