@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.compose.desktop)
 }
 
-val appVersion = "1.0.1"
+val appVersion = "1.1.0"
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -112,6 +112,7 @@ dependencies {
 
 // The shared tests read the fonts and write their PDFs relative to signing-core.
 tasks.test {
+    systemProperty("sinatura.settings", "dev/aiazo/sinatura-test") // leave the user's own settings alone
     workingDir = layout.buildDirectory.dir("test-work").get().asFile
     val fonts = rootProject.file("signing-core/src/main/assets")
     doFirst { fonts.copyRecursively(workingDir.resolve("src/main/assets"), overwrite = true) }
@@ -143,5 +144,8 @@ tasks.register<Sync>("packageInput") {
 
 // `./gradlew :desktop:run` starts the app. Downloads are built by packaging/package.sh.
 compose.desktop {
-    application { mainClass = "app.pdfsigner.desktop.MainKt" }
+    application {
+        mainClass = "app.pdfsigner.desktop.MainKt"
+        if (System.getProperty("os.name").startsWith("Mac")) jvmArgs("--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED") // see PinchZoom.kt
+    }
 }

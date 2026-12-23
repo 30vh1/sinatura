@@ -24,7 +24,7 @@
 
 - **Real digital signatures.** Sinatura writes PAdES signatures, the European standard for PDF. Adobe Acrobat and the EU validators can check them, and any later change to the document shows.
 - **Your own certificate.** It uses the certificates installed on the device, or a `.p12` / `.pfx` file.
-- **Place it where you want.** Pick the page, drag the signature into position, resize it and choose its colour.
+- **Place it where you want.** Pick the page, drag the signature into position, resize it and choose its colour. On desktop you can also leave out the tick icon or the outline.
 - **Proof that lasts.** Optionally add a trusted timestamp and long-term validation data, so the signature can still be checked years from now.
 - **Several signatures.** Sign a document that is already signed; the earlier signatures stay valid.
 - **Checks signatures.** See who signed a PDF, when, and whether it changed afterwards.
@@ -38,11 +38,11 @@
 | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-welcome.png" width="200" alt="Welcome screen"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-place.png" width="200" alt="Dragging and resizing the signature on the page"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-signed.png" width="200" alt="Document signed"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5-verify.png" width="200" alt="List of valid signatures"> |
 | Open it in the app, or use *Open with* from email or your files. | Drag the box to move it and its round handle to resize it. Zoom in for precision. | Save a copy, overwrite the original or share it. | See each signer, the time, and whether the document is intact. |
 
-The desktop app works the same way in a wider window:
+The desktop app keeps the document in view while you sign it or check its signatures. Drag the signature anywhere, even onto another page; it lines up with the margins and the middle of the page. Zoom by pinching on the trackpad, or with Ctrl (⌘ on a Mac) and the mouse wheel:
 
-| Welcome | Signed | Signatures |
+| Start | Signed | Signatures |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/desktop-welcome.png" width="270" alt="Desktop welcome screen"> | <img src="docs/screenshots/desktop-signed.png" width="270" alt="Desktop app after signing"> | <img src="docs/screenshots/desktop-verify.png" width="270" alt="Desktop signature check"> |
+| <img src="docs/screenshots/desktop-welcome.png" width="270" alt="Desktop start screen, with a place to drop a PDF"> | <img src="docs/screenshots/desktop-signed.png" width="270" alt="Desktop app after signing"> | <img src="docs/screenshots/desktop-verify.png" width="270" alt="Signatures listed next to the document in the desktop app"> |
 
 ### Where your certificate comes from
 
@@ -69,13 +69,12 @@ Get the file for your system from the [latest release](../../releases/latest).
 
 | System | File | First start |
 |---|---|---|
-| Android 8.0 or later | `sinatura-<version>-release.apk` | Allow installing from this source when Android asks. |
 | macOS 11 or later, Apple silicon | `Sinatura-<version>-mac-apple-silicon.zip` | Open it once, then *System Settings > Privacy & Security > Open Anyway*. |
 | macOS 11 or later, Intel | `Sinatura-<version>-mac-intel.zip` | Same as above. |
 | Windows, 64-bit | `Sinatura-<version>-windows-setup.exe` | In SmartScreen, *More info > Run anyway*. |
 | Linux, 64-bit | `Sinatura-<version>-linux-x86_64.AppImage` | Run `chmod +x` on it, then open it. |
 
-The extra step on macOS and Windows is there because the desktop downloads aren't signed with a paid developer certificate. There is no iOS download yet: [build it with Xcode](#ios).
+The extra step on macOS and Windows is there because the desktop downloads aren't signed with a paid developer certificate. There is no Android or iOS download yet: build them [with Gradle](#android) and [with Xcode](#ios).
 
 ## Build it yourself
 
@@ -163,6 +162,6 @@ fastlane/       Google Play texts, graphics and screenshots
 docs/           publishing guide, screenshots and the test certificate
 ```
 
-Android and desktop share the signing core, most screens and the translations. iOS has its own signing core in Swift, and its output is checked with the same EU validator.
+Android and desktop share the signing core and most translations; the desktop app has its own interface. iOS has its own signing core in Swift, and its output is checked with the same EU validator.
 
 Built on [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android), [Apache PDFBox](https://pdfbox.apache.org/), [Bouncy Castle](https://www.bouncycastle.org/) and the [Inter](https://rsms.me/inter/) typeface.

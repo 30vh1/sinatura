@@ -26,9 +26,14 @@ data class SignatureRequest(
     val locale: Locale = Locale.US,
     /** Accent colour of the stamp (label and badge) as 0xRRGGBB; alpha is ignored. */
     val accentColor: Int = DEFAULT_ACCENT,
+    /** Draw the round badge with the tick. */
+    val showBadge: Boolean = true,
+    /** Colour of the line around the stamp as 0xRRGGBB, or null for none. */
+    val outlineColor: Int? = DEFAULT_OUTLINE,
 ) {
     companion object {
         const val DEFAULT_ACCENT: Int = 0x2563EB
+        const val DEFAULT_OUTLINE: Int = 0xD5DDE8
     }
 }
 

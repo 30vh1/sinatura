@@ -77,7 +77,9 @@ class DesktopTest {
         assertEquals("Ana Ñúñez", app.state.cert!!.name)
 
         app.setTimestamp(false)
-        app.nextPage()
+        app.placeStamp(1)
+        app.nextPage(); app.previousPage()
+        assertEquals("Scrolling leaves the signature where it is", 1, app.stampPage)
         app.sign()
         app.until("signed") { state.signed && !state.busy }
         assertArrayEquals("Signing alone must not touch the file", before, file.readBytes())
@@ -107,6 +109,25 @@ class DesktopTest {
         (app.dialog as AppDialog.Unsaved).proceed()
         app.until("other opened") { state.docName == "other.pdf" }
         assertFalse(app.state.signed)
+    }
+
+    @Test fun `remembers recent documents`() = app { app ->
+        Settings.recentDocuments = emptyList()
+        for (name in listOf("a.pdf", "b.pdf", "a.pdf")) {
+            app.open(pdf(name))
+            app.until("opened $name") { state.docName == name && !state.busy }
+        }
+        assertEquals(listOf("a.pdf", "b.pdf"), app.recentDocuments.map { it.name })
+        app.clearRecentDocuments()
+        assertEquals(emptyList<File>(), Settings.recentDocuments)
+    }
+
+    @Test fun `signing without a certificate asks for one`() = app { app ->
+        app.open(pdf())
+        app.until("opened") { state.pageCount == 2 && !state.busy }
+        app.sign()
+        assertTrue(app.dialog is AppDialog.PickCertificate)
+        assertFalse(app.state.busy)
     }
 
     @Test fun `reports files it can't open`() = app { app ->

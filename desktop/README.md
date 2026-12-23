@@ -1,10 +1,10 @@
 # Sinatura for desktop
 
-The Android app for macOS, Windows and Linux: Kotlin and Compose Multiplatform on a bundled Java runtime.
+Sinatura for macOS, Windows and Linux, with the Android app's signing core and its own interface: Kotlin and Compose Multiplatform on a bundled Java runtime.
 
 ## How it shares code with Android
 
-`build.gradle.kts` copies the signing core and the UI files listed in `sharedSources` from the
+`build.gradle.kts` copies the signing core and the UI files (theme, icons, stamp preview, signature checks) listed in `sharedSources` from the
 Android modules into the build directory, swapping a few names (`com.tom_roush.pdfbox` becomes
 Apache PDFBox 3, Android resources become the stand-ins in `platform/`). Edit the originals, not
 the copies. The Android signing tests run against the desktop build too.
@@ -13,7 +13,12 @@ Only on desktop:
 
 - `desktop/AppController.kt`: state and side effects (Android's is `MainActivity`)
 - `desktop/Certificates.kt`: installed certificates, see below
-- `ui/DesktopScreen.kt`, `ui/AppDialogs.kt`: the wide-window layout and its dialogs
+- `desktop/AppMenus.kt`: the menus and their shortcuts, used by the macOS menu bar and by the menu button elsewhere
+- `desktop/DocumentView.kt`, `desktop/PageImages.kt`: scroll, zoom and motion of the open document, and its pages as images
+- `desktop/PinchZoom.kt`: trackpad pinching on macOS; `desktop/SignatureBoxes.kt`: where signatures are on the pages
+- `ui/DesktopScreen.kt`: menu and toolbar (on macOS, also the title bar); `ui/DocumentArea.kt`: pages, signature box and thumbnails;
+  `ui/SidePanel.kt`: signing options and signatures; `ui/StartScreen.kt`, `ui/AppDialogs.kt`
+- `ui/DesktopControls.kt`: colours, theme and controls sized for a mouse
 - `src/main/strings`: wording that differs from the phone app (English, Spanish, Galician)
 
 ## Where certificates come from

@@ -123,7 +123,8 @@ build_mac() { # adoptium-platform skiko-target label
     rm -rf "${WORK:?}/$2"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Contents/runtime/Contents/MacOS"
     files=$(launcher "$jdk" "$2")
     install -m 755 "$files/jpackageapplauncher" "$app/Contents/MacOS/Sinatura"
-    app_files "$2" "$app/Contents/app" "-Dapple.awt.application.appearance=system" "-Xdock:name=Sinatura"
+    app_files "$2" "$app/Contents/app" "-Dapple.awt.application.appearance=system" "-Xdock:name=Sinatura" \
+        "--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED"
     runtime "$jdk" "$app/Contents/runtime/Contents/Home" ""
     cp "$jdk/../MacOS/libjli.dylib" "$app/Contents/runtime/Contents/MacOS/"
     sed "s/@VERSION@/$VERSION/g" "$HERE/mac/Info.plist" > "$app/Contents/Info.plist"

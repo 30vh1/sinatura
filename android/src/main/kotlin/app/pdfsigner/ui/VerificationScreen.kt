@@ -33,11 +33,11 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,10 +45,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -145,18 +147,21 @@ private fun SignatureVerification.toUi(fmt: (Date) -> String): SignatureItem {
 
 // ---------------------------------------------------------------- colours
 
-private enum class Tone { Ok, Warn, Bad, Info }
+internal enum class Tone { Ok, Warn, Bad, Info }
 
 private val Amber = Color(0xFFD97706)
 private val AmberDark = Color(0xFFFBBF24)
 
+/** The desktop theme sets a quieter colour for warnings. */
+internal val LocalWarnColor = staticCompositionLocalOf { Color.Unspecified }
+
 @Composable
-private fun toneColor(t: Tone): Color {
+internal fun toneColor(t: Tone): Color {
     val c = MaterialTheme.colorScheme
     val dark = c.background.luminanceIsDark()
     return when (t) {
         Tone.Ok -> c.tertiary
-        Tone.Warn -> if (dark) AmberDark else Amber
+        Tone.Warn -> LocalWarnColor.current.takeOrElse { if (dark) AmberDark else Amber }
         Tone.Bad -> c.error
         Tone.Info -> c.onSurfaceVariant
     }
@@ -164,13 +169,13 @@ private fun toneColor(t: Tone): Color {
 
 private fun Color.luminanceIsDark() = (0.299f * red + 0.587f * green + 0.114f * blue) < 0.5f
 
-private fun VerificationStatus.tone() = when (this) {
+internal fun VerificationStatus.tone() = when (this) {
     VerificationStatus.VALID -> Tone.Ok
     VerificationStatus.UNKNOWN -> Tone.Warn
     VerificationStatus.INVALID -> Tone.Bad
 }
 
-private fun Tone.icon(): ImageVector = when (this) {
+internal fun Tone.icon(): ImageVector = when (this) {
     Tone.Ok -> Icons.Rounded.Check
     Tone.Warn -> Icons.Rounded.Warning
     Tone.Bad -> Icons.Rounded.Close
@@ -232,7 +237,7 @@ fun SignatureStatusChip(state: VerificationUiState, onClick: () -> Unit) {
 }
 
 @Composable
-private fun countText(state: VerificationUiState): String {
+internal fun countText(state: VerificationUiState): String {
     val parts = mutableListOf<String>()
     if (state.signatureCount > 0) parts += pluralStringResource(R.plurals.signatures_count, state.signatureCount, state.signatureCount)
     if (state.timestampCount > 0) parts += pluralStringResource(R.plurals.doc_timestamps_count, state.timestampCount, state.timestampCount)
@@ -377,7 +382,7 @@ private fun SignatureCard(item: SignatureItem) {
 }
 
 @Composable
-private fun Badge(text: String, color: Color) {
+internal fun Badge(text: String, color: Color) {
     Text(text, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1,
         modifier = Modifier.background(color.copy(alpha = 0.14f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
 }
@@ -392,7 +397,7 @@ private fun CheckRow(tone: Tone, text: String) {
 }
 
 @Composable
-private fun IntegrityRow(item: SignatureItem) {
+internal fun IntegrityRow(item: SignatureItem) {
     when (item.integrity) {
         Integrity.ALTERED -> CheckRow(Tone.Bad, stringResource(R.string.chk_altered))
         Integrity.BAD_SIGNATURE -> CheckRow(Tone.Bad, stringResource(R.string.chk_bad_signature))
@@ -408,7 +413,7 @@ private fun IntegrityRow(item: SignatureItem) {
 }
 
 @Composable
-private fun CertificateRows(item: SignatureItem) {
+internal fun CertificateRows(item: SignatureItem) {
     val issuer = item.issuer ?: "?"
     when (item.chainStatus) {
         ChainStatus.TRUSTED -> CheckRow(Tone.Ok, stringResource(
@@ -422,7 +427,7 @@ private fun CertificateRows(item: SignatureItem) {
 }
 
 @Composable
-private fun TimestampRow(ts: TimestampItem?) {
+internal fun TimestampRow(ts: TimestampItem?) {
     when {
         ts == null -> CheckRow(Tone.Info, stringResource(R.string.chk_no_timestamp))
         !ts.valid -> CheckRow(Tone.Bad, stringResource(R.string.chk_timestamp_invalid))
@@ -432,7 +437,7 @@ private fun TimestampRow(ts: TimestampItem?) {
 }
 
 @Composable
-private fun RevocationRows(r: RevocationItem) {
+internal fun RevocationRows(r: RevocationItem) {
     when (r.status) {
         RevocationStatus.GOOD -> CheckRow(Tone.Ok, stringResource(R.string.chk_not_revoked_fmt, r.source.orEmpty(), r.date.orEmpty()))
         RevocationStatus.REVOKED ->
@@ -444,7 +449,7 @@ private fun RevocationRows(r: RevocationItem) {
 }
 
 @Composable
-private fun ChainDetails(chain: List<ChainItem>) {
+internal fun ChainDetails(chain: List<ChainItem>) {
     var open by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { open = !open }.padding(vertical = 4.dp),

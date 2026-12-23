@@ -22,15 +22,16 @@ internal data class AppearanceText(
     val label: String,
     val locale: Locale,
     val accentColor: Int,
+    val showBadge: Boolean,
+    val outlineColor: Int?,
 )
 
 /**
- * Draws a card-style signature stamp: white rounded card with a hairline border, a blue check
- * badge on the left (dropped when the box is too narrow), and three tiers of text:
+ * Draws a card-style signature stamp: white rounded card with an optional hairline border, an optional
+ * check badge on the left (dropped when the box is too narrow), and three tiers of text:
  * a small translated label (e.g. "DIGITALLY SIGNED"), the signer's name, and the date plus reason/location.
  */
 internal object SignatureAppearance {
-    private val BORDER = rgb(0xD5, 0xDD, 0xE8)
     private val NAME = rgb(0x0F, 0x17, 0x2A)
     private val MUTED = rgb(0x64, 0x74, 0x8B)
 
@@ -43,16 +44,19 @@ internal object SignatureAppearance {
         cs.setNonStrokingColor(1f, 1f, 1f)
         roundedRect(cs, inset, inset, w - 2 * inset, h - 2 * inset, radius)
         cs.fill()
-        cs.setStrokingColor(BORDER[0], BORDER[1], BORDER[2])
-        cs.setLineWidth(0.75f)
-        roundedRect(cs, inset, inset, w - 2 * inset, h - 2 * inset, radius)
-        cs.stroke()
+        if (text.outlineColor != null) {
+            val outline = rgb((text.outlineColor shr 16) and 0xFF, (text.outlineColor shr 8) and 0xFF, text.outlineColor and 0xFF)
+            cs.setStrokingColor(outline[0], outline[1], outline[2])
+            cs.setLineWidth(0.75f)
+            roundedRect(cs, inset, inset, w - 2 * inset, h - 2 * inset, radius)
+            cs.stroke()
+        }
 
         val pad = minOf(h * 0.16f, 12f).coerceAtLeast(2f)
 
-        // Badge, only if there is room for it beside the text.
+        // Badge, if wanted and there is room for it beside the text.
         val badge = (h - 2 * pad).coerceAtMost(h * 0.42f).coerceAtMost(26f)
-        val showBadge = w >= h * 1.8f && badge >= 6f
+        val showBadge = text.showBadge && w >= h * 1.8f && badge >= 6f
         var textX = pad
         if (showBadge) {
             val cx = pad + badge / 2
