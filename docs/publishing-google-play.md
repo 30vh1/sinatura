@@ -6,11 +6,11 @@ decisions; nothing here can be done for you from the build machine.
 | Item | Where |
 |---|---|
 | Package name | `dev.aiazo.sinatura` (permanent after the first upload) |
-| Version | 1.0.0 (versionCode 1), in `app/build.gradle.kts` |
-| App bundle | `./gradlew :app:bundleRelease` → `app/build/outputs/bundle/release/app-release.aab` |
+| Version | `versionCode` and `versionName` in `android/build.gradle.kts` |
+| App bundle | `./gradlew :android:bundleRelease` → `android/build/outputs/bundle/release/android-release.aab` |
 | Store texts | `fastlane/metadata/android/{en-US,es-ES,gl-ES}/` (title, short + full description, changelog) |
-| Graphics | same folders, `images/`: `icon.png` 512×512, `featureGraphic.png` 1024×500, `phoneScreenshots/` 4 × 1080×1920 |
-| Privacy policy | `docs/privacy-policy.html` (EN/ES/GL in one page) |
+| Graphics | same folders, `images/`: `icon.png` 512×512, `featureGraphic.png` 1024×500, `phoneScreenshots/` 5 × 1080×1920, plus 7- and 10-inch tablet sets |
+| Privacy policy | <https://sites.google.com/view/sinatura-privacy-policy/inicio> (EN/ES/GL) |
 | Reviewer test certificate | `docs/play-review/test-signer.p12`, password `test1234` |
 
 ## 1. Developer account (you)
@@ -38,19 +38,17 @@ git-ignored. If the upload key is ever lost, Google can reset it, but it takes a
 ## 3. Build the bundle
 
 ```sh
-./gradlew :signing-core:testDebugUnitTest :app:bundleRelease
+./gradlew :signing-core:testDebugUnitTest :android:bundleRelease
 ```
 
 Without `keystore.properties` the release build is signed with the debug key: fine for testing on
-a phone (`./gradlew :app:installRelease`), but Play will reject it.
+a phone (`./gradlew :android:installRelease`), but Play will reject it.
 
-## 4. Host the privacy policy (you)
+## 4. Privacy policy
 
-Play needs a public URL. Easiest: once the repo is on GitHub, enable **GitHub Pages** for the
-`docs/` folder; the URL becomes `https://<user>.github.io/<repo>/privacy-policy.html`.
-If you buy **aiazo.dev**, point it there and use `https://aiazo.dev/sinatura/privacy`.
-Before publishing, replace `CONTACT_EMAIL` in the file with a support address
-(e.g. a new `aiazo.apps@…` mailbox).
+Play needs a public URL. Use the published page:
+<https://sites.google.com/view/sinatura-privacy-policy/inicio>. Update it there if the app starts
+sending or storing anything new.
 
 ## 5. Create the app in Play Console
 
@@ -63,7 +61,7 @@ Before publishing, replace `CONTACT_EMAIL` in the file with a support address
 |---|---|
 | Privacy policy | the URL from step 4 |
 | Ads | No, the app does not contain ads |
-| App access | *All or some functionality is restricted*. Instructions for reviewers: "Signing needs a certificate. Download https://…/test-signer.p12 (host it next to the privacy policy), open Sinatura, tap *Import certificate*, choose the file, password `test1234`. Then open any PDF and tap *Sign document*." |
+| App access | *All or some functionality is restricted*. Instructions for reviewers: "Signing needs a certificate. Download https://…/test-signer.p12 (host it somewhere public), open Sinatura, tap *Import certificate*, choose the file, password `test1234`. Then open any PDF and tap *Sign document*." |
 | Content rating | Questionnaire category **Utility, productivity, communication or other**. Answer **No** to every question (no violence, sexual content, profanity, drugs, gambling; no user-to-user interaction; no sharing of location; no purchases). Expected rating: PEGI 3 / Everyone. |
 | Target audience | 18 and over (it signs legal documents). Not designed for children. |
 | News app | No |
@@ -87,12 +85,12 @@ Before publishing, replace `CONTACT_EMAIL` in the file with a support address
 - Category: **Productivity**. Tags: *PDF*, *Document management*.
 - Contact email: your support address. Website: optional (aiazo.dev later).
 - Copy title, short and full description per language from `fastlane/metadata/android/`.
-- Upload `icon.png`, `featureGraphic.png` and the four phone screenshots for each language.
+- Upload `icon.png`, `featureGraphic.png` and the phone and tablet screenshots for each language.
 - Countries: all, or start with Spain.
 
 ## 6. Testing tracks
 
-1. **Internal testing**: upload `app-release.aab`, add yourself, install from the Play link and try
+1. **Internal testing**: upload `android-release.aab`, add yourself, install from the Play link and try
    it on a real phone. Check that Play's pre-launch report shows no crashes.
 2. **Closed testing**: create a track, add at least 12 testers (Google Group or email list), keep it
    running 14 days. Ask testers to actually sign something.
@@ -106,6 +104,7 @@ can push texts, images and bundles from the command line with a Play service-acc
 
 ## Before each new release
 
-- Bump `versionCode` (+1) and `versionName` in `app/build.gradle.kts`.
+- Bump `versionCode` (+1) and `versionName` in `android/build.gradle.kts`.
 - Add `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (max 500 characters).
-- Run the tests and `:app:bundleRelease`, upload to internal testing first.
+- Set the same version as `appVersion` in `desktop/build.gradle.kts`, and add it to `CHANGELOG.md`.
+- Run the tests and `:android:bundleRelease`, upload to internal testing first.

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "pdf-signer"
-include(":signing-core", ":app", ":desktop")
+rootProject.name = "Sinatura"
+include(":signing-core", ":android", ":desktop")

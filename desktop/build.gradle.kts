@@ -32,7 +32,7 @@ fun Sync.swapNames() = filter { line: String -> swaps.entries.fold(line) { l, (f
 val sharedSources by tasks.registering(Sync::class) {
     inputs.property("swaps", swaps)
     from(rootProject.file("signing-core/src/main/kotlin"))
-    from(rootProject.file("app/src/main/kotlin")) {
+    from(rootProject.file("android/src/main/kotlin")) {
         include("app/pdfsigner/PlacementView.kt", "app/pdfsigner/StampPreview.kt")
         include("app/pdfsigner/ui/AppIcons.kt", "app/pdfsigner/ui/SignerScreen.kt", "app/pdfsigner/ui/Theme.kt", "app/pdfsigner/ui/VerificationScreen.kt")
     }
@@ -48,7 +48,7 @@ val sharedTests by tasks.registering(Sync::class) {
 
 /** R.string.*, R.plurals.* and R.drawable.* for the shared UI: each constant is the resource's name. */
 val generateR by tasks.registering {
-    val base = rootProject.file("app/src/main/res/values/strings.xml")
+    val base = rootProject.file("android/src/main/res/values/strings.xml")
     val extra = file("src/main/strings/values/strings.xml")
     val out = layout.buildDirectory.dir("shared/r")
     inputs.files(base, extra); outputs.dir(out)
@@ -66,9 +66,9 @@ val generateR by tasks.registering {
 
 val sharedResources by tasks.registering(Sync::class) {
     duplicatesStrategy = DuplicatesStrategy.FAIL
-    from(rootProject.file("app/src/main/res")) { include("values/strings.xml", "values-es/strings.xml", "values-gl/strings.xml"); into("strings/app") }
+    from(rootProject.file("android/src/main/res")) { include("values/strings.xml", "values-es/strings.xml", "values-gl/strings.xml"); into("strings/app") }
     from("src/main/strings") { into("strings/desktop") }
-    from(rootProject.file("app/src/main/res/drawable/ic_launcher_foreground.xml")) { into("drawable") }
+    from(rootProject.file("android/src/main/res/drawable/ic_launcher_foreground.xml")) { into("drawable") }
     from(rootProject.file("signing-core/src/main/assets"))
     into(layout.buildDirectory.dir("shared/resources"))
 }
